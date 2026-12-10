@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opening hours to OSM</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#1c1d1f;--mute:#62666d;--line:#dcdcd4;--acc:#1f6f5c;--ok:#1f6f5c;--bad:#b3261e;--warn:#8a5a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141615;--card:#1d201f;--ink:#ecece8;--mute:#9a9fa5;--line:#34383a;--acc:#5fc4a8;--ok:#5fc4a8;--bad:#ff8a80;--warn:#e5b25d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141615;--card:#1d201f;--ink:#ecece8;--mute:#9a9fa5;--line:#34383a;--acc:#5fc4a8;--ok:#5fc4a8;--bad:#ff8a80;--warn:#e5b25d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{font-weight:600;display:block;margin-bottom:6px}
+select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+textarea{min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;resize:vertical}
+select{max-width:260px}
+code,.out{font-family:ui-monospace,Menlo,Consolas,monospace}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;word-break:break-word;min-height:2.6em}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.note{color:var(--mute)}
+.msg{margin:8px 0 0}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.guide p{margin:6px 0}.guide ul{margin:6px 0 12px;padding-left:20px}
+.btn{display:inline-block;margin-top:10px;padding:7px 12px;border:1px solid var(--acc);border-radius:8px;color:var(--acc);text-decoration:none;font-weight:600}
+.btn:hover{background:var(--bg)}.btn[hidden]{display:none}
+.alert{border-left:3px solid var(--warn);padding:4px 10px;margin:0 0 8px}
+button.btn{font:inherit;font-weight:600;background:transparent;cursor:pointer}
+button.btn:disabled{opacity:.45;cursor:default}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.actions .btn{margin-top:0}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1 data-i18n="title"></h1>
+<p class="lead" data-i18n-html="lead"></p>
+
+<div class="card">
+  <label for="plang">🌐 <span data-i18n="label_page_language"></span></label>
+  <select id="plang"></select>
+  <p class="msg note" id="trnotice" hidden></p>
+</div>
+
+<div class="card guide">
+  <h2 data-i18n="guide_title"></h2>
+  <p data-i18n-html="guide_intro"></p>
+  <p><code>Mo-Fr 08:00-12:00</code></p>
+  <p data-i18n-html="guide_parts"></p>
+  <p data-i18n-html="guide_days"></p>
+  <p data-i18n-html="guide_intervals"></p>
+  <p><code>Mo-Fr 08:00-12:00, 13:00-17:30</code></p>
+  <p data-i18n-html="guide_closed"></p>
+  <p data-i18n-html="guide_times_intro"></p>
+  <ul>
+    <li data-i18n-html="guide_time_24"></li>
+    <li data-i18n-html="guide_time_ampm"></li>
+    <li data-i18n-html="guide_time_word"></li>
+    <li data-i18n-html="guide_time_dash"></li>
+    <li data-i18n-html="guide_time_open"></li>
+  </ul>
+  <p data-i18n-html="guide_allday"></p>
+  <p data-i18n-html="guide_rules"></p>
+</div>
+
+<div class="card">
+  <label for="lang" data-i18n="label_hours_language"></label>
+  <select id="lang"></select>
+</div>
+
+<div class="card">
+  <label for="input" data-i18n="label_hours_input"></label>
+  <textarea id="input" spellcheck="false"></textarea>
+  <div class="actions">
+    <button type="button" class="btn" id="example" data-i18n="btn_example"></button>
+    <button type="button" class="btn" id="clear" data-i18n="btn_clear"></button>
+  </div>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:12px">
+    <label for="ph" data-i18n="label_public_holidays"></label>
+    <select id="ph"><option value="none" data-i18n="ph_none"></option><option value="closed" data-i18n="ph_closed"></option></select>
+    <p class="msg note" id="phnote"></p>
+  </div>
+  <label>OSM opening_hours</label>
+  <div class="out" id="output"></div>
+  <div class="msg" id="validation"></div>
+  <div class="actions">
+    <button type="button" class="btn" id="copy" disabled data-i18n="btn_copy"></button>
+    <a class="btn" id="check" target="_blank" rel="noopener noreferrer" hidden data-i18n="btn_check"></a>
+    <span class="msg note" id="copied" role="status" aria-live="polite"></span>
+  </div>
+  <div class="tablewrap" style="margin-top:12px">
+    <table><thead><tr><th>#</th><th data-i18n="th_line"></th><th data-i18n="th_result"></th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</div>
+
+<div class="card">
+  <details open>
+    <summary data-i18n-html="ref_summary"></summary>
+    <div class="tablewrap" style="margin-top:10px">
+      <table><thead><tr><th>OSM</th><th data-i18n="th_fullname"></th><th data-i18n="th_abbr"></th></tr></thead><tbody id="days"></tbody></table>
+    </div>
+    <p class="msg" id="vocab"></p>
+  </details>
+</div>
+</main>
+
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>

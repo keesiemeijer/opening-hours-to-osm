@@ -1,0 +1,13 @@
+{
+  "name": "opening-hours-to-osm",
+  "private": true,
+  "description": "Turns opening hours copied from websites (in several languages) into OpenStreetMap opening_hours values",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "scripts": {
+    "test": "node test/run.js",
+    "build": "node scripts/build.js"
+  },
+  "engines": { "node": ">=20" }
+}

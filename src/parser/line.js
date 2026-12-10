@@ -1,0 +1,34 @@
+import { fail } from '../messages/index.js';
+import { scanDays, splitAllDay, takeClosed, dropDashSeparator, readDayList, allDays } from './days.js';
+import { readSpans } from './times.js';
+
+// One line -> {osm, used, spill, notes, spans}. The days are read before the times, so the leftmost problem is reported first.
+export function parseLine(raw, ctx){
+  // rewrite rules first (e.g. Portuguese "2ª" -> "segunda"), so that digits in day names don't look like the start of the times
+  const line = ctx.rewrite.reduce((s, [re, to]) => s.replace(re, to), ctx.n(raw.replace(/[\u00a0\t]+/g,' '))), notes = [];
+  const {allday, work} = splitAllDay(line, ctx);
+  const first = allday ? -1 : line.search(/\d/);
+  const toks = scanDays(first < 0 ? work : line.slice(0, first), ctx);
+  // a word like "from" / "ab" right before the times marks an open-ended time ("from 18:00"); it is not a day
+  const openStart = toks.length > 0 && toks[toks.length - 1].t === 'openstart';
+  for (let i = toks.length - 1; i >= 0; i--) if (toks[i].t === 'openstart') toks.splice(i, 1);
+  const closed = takeClosed(toks);
+  dropDashSeparator(toks, notes);
+
+  let spans = null; // null = closed
+  if (allday){
+    if (closed) fail('closed_and_allday');
+    spans = ['00:00-24:00'];
+    notes.push({k:'note', id:'allday_read', params:{phrase: ctx.alldayLabel.get(allday) || allday}});
+    if (allday === '24/7' && !toks.length) toks.push(...allDays());
+  } else if (first < 0){
+    if (!closed) fail('no_times_no_closed');
+  } else if (closed) fail('closed_and_times');
+
+  const {items, used} = readDayList(toks, ctx, notes);
+  if (!allday && first >= 0) spans = readSpans(line.slice(first), ctx, notes, openStart);
+  const wraps = !!spans && spans.some(s => { const [a,b] = s.split('-'); return b < a; });
+  return {osm: items.join(',')+' '+(spans ? spans.join(',') : 'off'), used,
+          spill: wraps ? [...new Set(used)].map(k => (k+1)%7) : [], notes, spans: spans || []};
+}
+
