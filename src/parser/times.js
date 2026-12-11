@@ -18,7 +18,7 @@ export function readSpans(rest, ctx, notes, openStart = false){
   const openEndAlt = ctx.openEnd.length ? ctx.openEnd.map(esc).join('|') : '(?!)';
   const sepRe = new RegExp('^\\s*(?:'+listAlt+')\\s*(?:(?:'+fillerAlt+')(?!\\p{L})\\s*)?(?:('+openStartAlt+')(?!\\p{L})\\s*)?(?=\\d)','u');
   // a single time, open-ended: "from 18:00", "18:00 onwards", "18:00+"
-  const loneRe = new RegExp('^'+T+'(?:\\s*(?:(\\+)(?!\\s*\\d)|('+openEndAlt+')(?!\\p{L})))?\\s*','u');
+  const loneRe = new RegExp('^'+T+'(?:\\s*(?:(\\+)(?!\\s*\\d)|(?:[-–—]\\s*)?('+openEndAlt+')(?!\\p{L})))?\\s*','u');
   const u0 = ctx.unit[0];
   const ex = '17:00 – 01:00, 5 PM – 1 AM'+(u0 ? ', 17 '+u0+' – 01 '+u0 : '');
   const show = x => x[0]+(x[1] ? ':'+x[1] : '')+(x[2] ? ' '+x[2].toUpperCase() : '')+(x[3] ? ' '+x[3] : '');

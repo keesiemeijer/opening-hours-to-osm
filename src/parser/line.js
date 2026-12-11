@@ -1,5 +1,5 @@
 import { fail } from '../messages/index.js';
-import { scanDays, splitAllDay, takeClosed, dropDashSeparator, readDayList, allDays } from './days.js';
+import { scanDays, splitAllDay, takeClosed, dropDashSeparator, dropListSeparator, readDayList, allDays } from './days.js';
 import { readSpans } from './times.js';
 
 // One line -> {osm, used, spill, notes, spans}. The days are read before the times, so the leftmost problem is reported first.
@@ -14,6 +14,7 @@ export function parseLine(raw, ctx){
   for (let i = toks.length - 1; i >= 0; i--) if (toks[i].t === 'openstart') toks.splice(i, 1);
   const closed = takeClosed(toks);
   dropDashSeparator(toks, notes);
+  if (first >= 0 || allday) dropListSeparator(toks); // "Segunda a sexta, das 9h às 18h" / "Todos os dias, 24 horas"
 
   let spans = null; // null = closed
   if (allday){

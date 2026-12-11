@@ -11,7 +11,7 @@ export function scanDays(str, ctx){
   while (i < str.length){
     const ch = str[i];
     if (/[\s:]/.test(ch)){ i++; continue; }
-    if (DAY_SEPARATORS.includes(ch)){ toks.push({t:'list'}); i++; continue; }
+    if (DAY_SEPARATORS.includes(ch)){ toks.push({t:'list', sym:true, ch}); i++; continue; }
     if (ch === '/' && toks.length && toks[toks.length-1].t === 'day'){
       // "Ma/Vr" could mean "and" or "to": don't guess, explain
       const nx = (str.slice(i+1).match(/^\s*(\p{L}+)/u) || [])[1];
@@ -47,6 +47,13 @@ export function takeClosed(toks){
   if (toks[toks.length-1].t !== 'closed') fail('closed_not_last');
   toks.pop();
   return true;
+}
+
+// A comma or semicolon right after the last day, before the times, separates the days from the times:
+// "Segunda a sexta, das 9h às 18h". A separator between days has to be followed by another day, so it cannot mean anything else.
+export function dropListSeparator(toks){
+  const last = toks[toks.length - 1];
+  if (toks.length > 1 && last.t === 'list' && (last.ch === ',' || last.ch === ';')) toks.pop();
 }
 
 // A dash after the last day can only be a separator ("Monday – 09:00"), since a range needs an end day
