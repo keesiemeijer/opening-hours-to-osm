@@ -1,0 +1,276 @@
+{
+ "_readme": "The same constructs in every opening-hours language. Each entry: the expected OSM value (or expectError = message id), the text per language, and the languages that do not support it on purpose (exceptions). The tests fail when a language lacks a construct without being listed, and when a listed exception starts working (remove it then).",
+ "constructs": [
+  {
+   "id": "range words",
+   "expect": "Mo-Fr 09:00-17:00",
+   "texts": {
+    "en": "Monday to Friday: 09:00 – 17:00",
+    "nl": "Maandag t/m vrijdag: 09:00 – 17:00",
+    "de": "Montag bis Freitag: 09:00 – 17:00 Uhr",
+    "es": "Lunes a viernes: 09:00 – 17:00",
+    "fr": "Lundi au vendredi : 09h00 – 17h00",
+    "pt": "Segunda a sexta: 09h00 – 17h00"
+   }
+  },
+  {
+   "id": "abbreviations",
+   "expect": "Mo-Fr 09:00-17:00",
+   "texts": {
+    "en": "Mon - Fri 9:00-17:00",
+    "nl": "Ma - Vr 9:00-17:00",
+    "de": "Mo - Fr 9:00-17:00",
+    "es": "Lu - Vi 9:00-17:00",
+    "fr": "Lun - Ven 9h-17h",
+    "pt": "Seg - Sex 9h-17h"
+   }
+  },
+  {
+   "id": "list with and",
+   "expect": "Mo,We 09:00-12:00",
+   "texts": {
+    "en": "Monday and Wednesday: 9:00-12:00",
+    "nl": "Maandag en woensdag: 9:00-12:00",
+    "de": "Montag und Mittwoch: 9:00-12:00",
+    "es": "Lunes y miércoles: 9:00-12:00",
+    "fr": "Lundi et mercredi : 9h-12h",
+    "pt": "Segunda e quarta: 9h-12h"
+   }
+  },
+  {
+   "id": "two intervals with and",
+   "expect": "Mo-Fr 09:00-12:00,13:00-17:00",
+   "texts": {
+    "en": "Monday to Friday: 9:00-12:00 and 13:00-17:00",
+    "nl": "Maandag t/m vrijdag: 9:00-12:00 en 13:00-17:00",
+    "de": "Montag bis Freitag: 9:00-12:00 und 13:00-17:00",
+    "es": "Lunes a viernes: 9:00-12:00 y 13:00-17:00",
+    "fr": "Lundi au vendredi : 9h-12h et 13h-17h",
+    "pt": "Segunda a sexta: 9h-12h e 13h-17h"
+   }
+  },
+  {
+   "id": "comma before the times",
+   "expect": "Mo-Fr 09:00-17:00",
+   "texts": {
+    "en": "Monday to Friday, 9:00-17:00",
+    "nl": "Maandag t/m vrijdag, 9:00-17:00",
+    "de": "Montag bis Freitag, 9:00-17:00",
+    "es": "Lunes a viernes, 9:00-17:00",
+    "fr": "Lundi au vendredi, 9h-17h",
+    "pt": "Segunda a sexta, 9h-17h"
+   }
+  },
+  {
+   "id": "closed word",
+   "expect": "Su off",
+   "texts": {
+    "en": "Sunday: closed",
+    "nl": "Zondag: gesloten",
+    "de": "Sonntag: geschlossen",
+    "es": "Domingo: cerrado",
+    "fr": "Dimanche : fermé",
+    "pt": "Domingo: fechado"
+   }
+  },
+  {
+   "id": "all day phrase",
+   "expect": "Sa 00:00-24:00",
+   "texts": {
+    "en": "Saturday: all day",
+    "nl": "Zaterdag: de hele dag",
+    "de": "Samstag: ganztägig",
+    "es": "Sábado: todo el día",
+    "fr": "Samedi : toute la journée",
+    "pt": "Sábado: o dia todo"
+   }
+  },
+  {
+   "id": "every day",
+   "expect": "Mo-Su 09:00-17:00",
+   "texts": {
+    "en": "Daily 9:00-17:00",
+    "nl": "Dagelijks 9:00-17:00",
+    "de": "Täglich 9:00-17:00",
+    "es": "Todos los días 9:00-17:00",
+    "fr": "Tous les jours 9h-17h",
+    "pt": "Todos os dias 9h-17h"
+   }
+  },
+  {
+   "id": "weekend",
+   "expect": "Sa-Su 10:00-14:00",
+   "texts": {
+    "en": "Weekend 10:00-14:00",
+    "nl": "Weekend 10:00-14:00",
+    "de": "Wochenende 10:00-14:00",
+    "es": "Fin de semana 10:00-14:00",
+    "fr": "Week-end 10h-14h",
+    "pt": "Fim de semana 10h-14h"
+   }
+  },
+  {
+   "id": "weekdays word",
+   "expect": "Mo-Fr 09:00-17:00",
+   "texts": {
+    "en": "Weekdays 9:00-17:00",
+    "nl": "Doordeweeks 9:00-17:00",
+    "es": "Entre semana 9:00-17:00",
+    "fr": "En semaine 9h-17h"
+   },
+   "exceptions": [
+    "de",
+    "pt"
+   ],
+   "why": "de: werktags and pt: dias úteis do not always mean Monday to Friday"
+  },
+  {
+   "id": "plural day names",
+   "expect": "Sa 10:00-14:00",
+   "texts": {
+    "en": "Saturdays 10:00-14:00",
+    "nl": "Zaterdags 10:00-14:00",
+    "de": "Samstags 10:00-14:00",
+    "es": "Sábados 10:00-14:00",
+    "fr": "Les samedis 10h-14h",
+    "pt": "Sábados 10h-14h"
+   }
+  },
+  {
+   "id": "time word",
+   "expect": "Mo 09:00-17:00",
+   "texts": {
+    "nl": "Maandag: 9 - 17 uur",
+    "de": "Montag: 9 - 17 Uhr",
+    "es": "Lunes: 9 a 17 h",
+    "fr": "Lundi : 9 - 17 h",
+    "pt": "Segunda: 9 às 17h"
+   },
+   "exceptions": [
+    "en"
+   ],
+   "why": "English has no time word like uur or Uhr"
+  },
+  {
+   "id": "minutes word",
+   "expect": "Mo 09:30-17:45",
+   "texts": {
+    "fr": "Lundi : 9h30min – 17h45min",
+    "pt": "Segunda: 9h30min – 17h45min"
+   },
+   "exceptions": [
+    "en",
+    "nl",
+    "de",
+    "es"
+   ],
+   "why": "9h30min is common in French and Portuguese; other languages: add a minWords setting if real sites use it"
+  },
+  {
+   "id": "noon",
+   "expect": "Mo 09:00-12:00",
+   "texts": {
+    "en": "Monday: 9:00 to noon",
+    "de": "Montag: 9:00 bis Mittag",
+    "es": "Lunes: 9:00 a mediodía",
+    "fr": "Lundi : 9h à midi",
+    "pt": "Segunda: 9h às meio-dia"
+   },
+   "exceptions": [
+    "nl"
+   ],
+   "why": "Dutch has no single word for noon (middag means afternoon)"
+  },
+  {
+   "id": "midnight",
+   "expect": "Fr 18:00-24:00",
+   "texts": {
+    "en": "Friday: 18:00 to midnight",
+    "nl": "Vrijdag: 18:00 tot middernacht",
+    "de": "Freitag: 18:00 bis Mitternacht",
+    "es": "Viernes: 18:00 a medianoche",
+    "fr": "Vendredi : 18h à minuit",
+    "pt": "Sexta: 18h à meia-noite"
+   }
+  },
+  {
+   "id": "open start word",
+   "expect": "Fr 18:00+",
+   "texts": {
+    "en": "Friday: from 18:00",
+    "nl": "Vrijdag: vanaf 18:00",
+    "de": "Freitag: ab 18:00",
+    "es": "Viernes: desde 18:00",
+    "fr": "Vendredi : à partir de 18h",
+    "pt": "Sexta: a partir das 18h"
+   }
+  },
+  {
+   "id": "open end word",
+   "expect": "Fr 18:00+",
+   "texts": {
+    "en": "Friday: 18:00 onwards",
+    "nl": "Vrijdag: 18:00 en later",
+    "de": "Freitag: 18:00 und später",
+    "es": "Viernes: 18:00 en adelante",
+    "fr": "Vendredi : 18h et plus tard",
+    "pt": "Sexta: 18h em diante"
+   }
+  },
+  {
+   "id": "open until late",
+   "expect": "Fr 18:00+",
+   "texts": {
+    "en": "Friday: 18:00 until late",
+    "nl": "Vrijdag: 18:00 tot laat",
+    "de": "Freitag: 18:00 bis spät",
+    "es": "Viernes: 18:00 hasta tarde",
+    "fr": "Vendredi : 18h jusqu’à tard",
+    "pt": "Sexta: 18h até tarde"
+   }
+  },
+  {
+   "id": "until a time (error)",
+   "expectError": "closing_only",
+   "texts": {
+    "en": "Friday: until 18:00",
+    "nl": "Vrijdag: tot 18:00",
+    "de": "Freitag: bis 18:00",
+    "es": "Viernes: hasta 18:00",
+    "fr": "Vendredi : jusqu’à 18h",
+    "pt": "Sexta: até 18h"
+   }
+  },
+  {
+   "id": "single time without marker (error)",
+   "expectError": "time_alone",
+   "texts": {
+    "en": "Friday: 18:00",
+    "nl": "Vrijdag: 18:00",
+    "de": "Freitag: 18:00",
+    "es": "Viernes: 18:00",
+    "fr": "Vendredi : 18h",
+    "pt": "Sexta: 18h"
+   }
+  },
+  {
+   "id": "overnight",
+   "expect": "Fr 20:00-02:00",
+   "texts": {
+    "en": "Friday: 20:00 – 02:00",
+    "nl": "Vrijdag: 20:00 – 02:00",
+    "de": "Freitag: 20:00 – 02:00",
+    "es": "Viernes: 20:00 – 02:00",
+    "fr": "Vendredi : 20h – 2h",
+    "pt": "Sexta: 20h – 2h"
+   }
+  }
+ ],
+ "everyLanguage": [
+  {
+   "id": "24/7",
+   "expect": "Mo-Su 00:00-24:00",
+   "text": "24/7"
+  }
+ ]
+}

@@ -68,6 +68,7 @@ No dependencies to install. The tests run the real modules, check every message 
 | `src/messages/` | One file per **page language**: every text the page shows, with ids. English is complete and is the fallback |
 | `src/web/` | The page: `index.html` (markup + styles), `app.js`, `main.js` |
 | `test/cases.json` | Real-world lines with the expected result. The most valuable thing to contribute |
+| `test/parity.json` | The same ~20 constructs in every language (ranges, "and", closed, noon, open end, ...). A language must support each one or be listed as an exception with a reason |
 | `scripts/build.js` | Bundles the page into one file (plain Node) |
 
 ### Add test cases
@@ -77,7 +78,9 @@ Append `{"lang":"nl","ph":"none","text":"Zat 10.00 – 19.00"}` to `test/cases.j
 ### Add an opening-hours language
 1. Copy `src/languages/nl.js` to `src/languages/xx.js` and fill in the settings (explained in `src/languages/index.js`).
 2. Register it in `src/languages/index.js`.
-3. Add test cases for it. Expect to need small parser fixes: every new language has its own constructs.
+3. Add its texts to `test/parity.json` (or list it as an exception with a reason) and add test cases for it. Expect to need small parser fixes: every new language has its own constructs.
+
+The parser is meant to give a good starting string, not to understand every phrasing: where a line cannot be read it should say clearly what is wrong, and the user edits the line.
 
 ### Add a page language
 1. Copy `src/messages/en.js` to `src/messages/xx.js`, translate the values and keep `_reviewed: false`.

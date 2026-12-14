@@ -205,6 +205,21 @@ TIME_SEPARATORS.forEach(s => eq(parse('Mo 09:00-12:00 ' + s + ' 13:00-17:00').va
 eq(parse('Mo/Tu 09:00-17:00').lines[0].errorId, 'slash_between_days', 'a slash between days is refused');
 eq(DAY_SEPARATORS.includes('/'), false, 'the slash must not be a day separator');
 
+// the same constructs in every language (test/parity.json): a language either supports a construct or is listed as an exception
+{
+  const P = JSON.parse(read('test/parity.json'));
+  for (const c of P.constructs) for (const code of Object.keys(LANGS)){
+    const exception = (c.exceptions || []).includes(code), text = c.texts[code];
+    if (!text){ if (!exception) problem('[' + code + '] "' + c.id + '" has no text and is not listed as an exception'); continue; }
+    const a = analyze(text, buildLang(code), 'none'), l = a.lines[0];
+    const ok = c.expectError ? !!(l.error && l.error.id === c.expectError) : (!l.error && a.out === c.expect);
+    if (!ok && !exception) problem('[' + code + '] "' + c.id + '" does not work: ' + JSON.stringify(text) + ' gave ' + (l.error ? 'error ' + l.error.id : a.out) + ', expected ' + (c.expectError || c.expect));
+    if (ok && exception) problem('[' + code + '] "' + c.id + '" is listed as an exception but works: remove it from the exceptions');
+  }
+  for (const c of P.constructs) for (const code of (c.exceptions || [])) if (!(code in LANGS)) problem('exception for unknown language ' + code);
+  for (const c of P.everyLanguage) for (const code of Object.keys(LANGS)) eq(analyze(c.text, buildLang(code), 'none').out, c.expect, '[' + code + '] ' + c.id);
+}
+
 // ---------- 5. the build: the single-file page must start and render ----------
 {
   resetDom();

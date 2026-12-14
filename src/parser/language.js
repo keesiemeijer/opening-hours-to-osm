@@ -7,11 +7,11 @@ export const OSM_DAYS = ['Mo','Tu','We','Th','Fr','Sa','Su'];
 // Midnight right after a range word or dash is the END of the day (24:00); anywhere else it is the start (00:00).
 function namedTimeRules(L, n){
   const rules = [], words = a => longest(a.map(n)).map(esc).join('|');
-  if (L.noon) rules.push([new RegExp('(?<!\\p{L})(?:'+words(L.noon)+')(?!\\p{L})', 'gu'), '12:00']);
+  if (L.noon) rules.push([new RegExp('(?<!\\p{L})(?:'+words(L.noon)+')(?!\\p{L})', 'gu'), '12:00\u2060']);
   if (L.midnight){
     const mn = words(L.midnight), rg = words([...L.range, ...(L.timeRange || [])]);
-    rules.push([new RegExp('((?:(?<!\\p{L})(?:'+rg+')|[-–—])\\s*)(?:'+mn+')(?!\\p{L})', 'gu'), (m, before) => before + '24:00']);
-    rules.push([new RegExp('(?<!\\p{L})(?:'+mn+')(?!\\p{L})', 'gu'), '00:00']);
+    rules.push([new RegExp('((?:(?<!\\p{L})(?:'+rg+')|[-–—])\\s*)(?:'+mn+')(?!\\p{L})', 'gu'), (m, before) => before + '24:00\u2060']);
+    rules.push([new RegExp('(?<!\\p{L})(?:'+mn+')(?!\\p{L})', 'gu'), '00:00\u2060']);
   }
   return rules;
 }
@@ -34,7 +34,7 @@ export function buildLang(code){
   add(L.everyday||[], 'span', {a:0,b:6}); add(L.weekend||[], 'span', {a:5,b:6}); add(L.weekdays||[], 'span', {a:0,b:4});
   const am = ['am', ...(L.am||[])].map(n), pm = ['pm', ...(L.pm||[])].map(n);
   return {L, n, info, vocab: vocab.sort((a,b)=>b.w.length-a.w.length),
-    range: longest(L.range.map(n)), timeRange: longest((L.timeRange||[]).map(n)), openStart: longest((L.openStart||[]).map(n)), openEnd: longest((L.openEnd||[]).map(n)), openStartWord: (L.openStart||[])[0] || '', until: new Set((L.until||[]).map(n)), rewrite: [...namedTimeRules(L, n), ...(L.rewrite || [])], list: longest(L.list.map(n)), unit: (L.unit||[]).map(n),
+    range: longest(L.range.map(n)), timeRange: longest((L.timeRange||[]).map(n)), openStart: longest((L.openStart||[]).map(n)), minWords: longest((L.minWords||[]).map(n)), openEnd: longest((L.openEnd||[]).map(n)), openStartWord: (L.openStart||[])[0] || '', until: new Set((L.until||[]).map(n)), rewrite: [...namedTimeRules(L, n), ...(L.rewrite || [])], list: longest(L.list.map(n)), unit: (L.unit||[]).map(n),
     trail: (L.trail||[]).map(n), filler: (L.filler||[]).map(n), allday: longest([...(L.allday||[]), '24/7'].map(n)), alldayLabel: new Map([...(L.allday||[]).map(w => [n(w), w]), ['24/7','24/7']]), pm: new Set(pm), apAlt: longest([...am,...pm]).map(esc).join('|')};
 }
 

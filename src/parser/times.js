@@ -11,7 +11,8 @@ export function readSpans(rest, ctx, notes, openStart = false){
   const listAlt = [...ctx.list.map(esc), '['+TIME_SEPARATORS.map(esc).join('')+']'].join('|');
   const units = ctx.unit.length ? ctx.unit.map(esc).join('|') : '(?!)';
   const trail = ctx.trail.length ? ctx.trail.map(esc).join('|') : '(?!)';
-  const T = '(\\d{1,2})(?:[:.'+(L.msep||'')+'](\\d{2}))?(?:\\s*('+ctx.apAlt+')(?!\\p{L}))?(?:\\s*('+units+')(?!\\p{L}))?';
+  const minAlt = ctx.minWords.length ? ctx.minWords.map(esc).join('|') : '(?!)'; // "9h30min": a short word right after the minutes
+  const T = '(\\d{1,2})(?:[:.'+(L.msep||'')+'](\\d{2})(?:\\s*(?:'+minAlt+')(?!\\p{L}))?)?(?:\\s*('+ctx.apAlt+')(?!\\p{L}))?(?:\\s*('+units+')(?!\\p{L}))?(\\u2060)?';
   const spanRe = new RegExp('^'+T+'\\s*(?:'+rangeAlt+')\\s*'+T+'(?:\\s*(?:'+trail+')(?!\\p{L}))?\\s*','u');
   const fillerAlt = ctx.filler.length ? ctx.filler.map(esc).join('|') : '(?!)';
   const openStartAlt = ctx.openStart.length ? ctx.openStart.map(esc).join('|') : '(?!)';
@@ -32,7 +33,7 @@ export function readSpans(rest, ctx, notes, openStart = false){
       if (hh < 1 || hh > 12) fail('time_ampm_hour', {shown: show(x), hour: hh});
       hh = (hh % 12) + (ap === 'pm' ? 12 : 0);
     } else if (hh > 24 || (hh === 24 && mm > 0)) fail('time_24h_invalid', {shown: show(x)});
-    return {t: pad(hh)+':'+pad(mm), ap: !!ap};
+    return {t: pad(hh)+':'+pad(mm), ap: !!ap, neutral: !!x[4]}; // neutral: from a noon / midnight word
   };
   let firstSpan = true, apCount = 0, plainCount = 0, prefix = openStart; // prefix: an open-start word came right before this time
   while (true){
@@ -42,21 +43,21 @@ export function readSpans(rest, ctx, notes, openStart = false){
       // a single time is only accepted as open-ended: a word before it, a word after it, or a "+"
       const lone = rest.match(loneRe);
       if (!lone) break;
-      const x = [lone[1], lone[2], lone[3], lone[4]];
-      if (!(prefix || lone[5] || lone[6])) fail('time_alone', {shown: show(x), from: ctx.openStartWord});
+      const x = [lone[1], lone[2], lone[3], lone[4], lone[5]];
+      if (!(prefix || lone[6] || lone[7])) fail('time_alone', {shown: show(x), from: ctx.openStartWord});
       const a = conv(x);
-      a.ap ? apCount++ : plainCount++;
+      if (!a.neutral) a.ap ? apCount++ : plainCount++;
       spans.push(a.t+'+');
       notes.push({k:'note', id:'open_end', params:{time: a.t}});
       rest = rest.slice(lone[0].length); firstSpan = false; prefix = false;
       continue;
     }
-    const A = [m[1],m[2],m[3],m[4]], B = [m[5],m[6],m[7],m[8]];
+    const A = [m[1],m[2],m[3],m[4],m[5]], B = [m[6],m[7],m[8],m[9],m[10]];
     // Shared time word within one range: "9 – 17 uur" -> both times get "uur"
     if (!A[3] && B[3] && bare(A)){ A[3] = B[3]; notes.push({k:'note', id:'unit_shared', params:{a: show(A), b: show(B)}}); }
     else if (A[3] && !B[3] && bare(B)){ B[3] = A[3]; notes.push({k:'note', id:'unit_shared', params:{a: show(A), b: show(B)}}); }
     const a = conv(A), b = conv(B);
-    [a,b].forEach(t => t.ap ? apCount++ : plainCount++);
+    [a,b].forEach(t => { if (!t.neutral) t.ap ? apCount++ : plainCount++; });
     spans.push(a.t+'-'+b.t);
     rest = rest.slice(m[0].length); firstSpan = false;
   }
