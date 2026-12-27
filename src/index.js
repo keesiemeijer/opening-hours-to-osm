@@ -16,24 +16,23 @@ import { STRINGS, t } from './messages/index.js';
  * @param {string} text  the opening hours as copied from a website
  * @param {object} [options]
  * @param {string} [options.language='en']          language of the opening hours (see LANGS), e.g. 'nl'
- * @param {'none'|'closed'} [options.publicHolidays='none']  'closed' appends "PH off" (limited to the opening hours when they run past midnight)
  * @param {string} [options.messageLanguage='en']   language of the messages in the result (see STRINGS)
- * @returns {{value: string, complete: boolean, lines: object[], overlaps: string[], publicHolidayNote: string}}
+ * @returns {{value: string, complete: boolean, lines: object[], overlaps: string[], hasPublicHolidays: boolean}}
  *   value: the OSM opening_hours value; complete: false when some lines could not be parsed;
  *   lines: one entry per non-empty line: {line, text, osm, notes:[{type, message}]} or {line, text, error, errorId};
  *   overlaps: warnings about days that appear on more than one line
  */
-export function parse(text, { language = 'en', publicHolidays = 'none', messageLanguage = 'en' } = {}){
+export function parse(text, { language = 'en', messageLanguage = 'en' } = {}){
   if (!LANGS[language]) throw new Error(`Unknown opening-hours language "${language}". Available: ${Object.keys(LANGS).join(', ')}`);
   if (!STRINGS[messageLanguage]) throw new Error(`Unknown message language "${messageLanguage}". Available: ${Object.keys(STRINGS).join(', ')}`);
-  const a = analyze(text, buildLang(language), publicHolidays), msg = m => t(m.id, m.params, messageLanguage);
+  const a = analyze(text, buildLang(language)), msg = m => t(m.id, m.params, messageLanguage);
   return {
     value: a.out,
     complete: a.errors === 0,
     lines: a.lines.map(l => l.error
       ? {line: l.n, text: l.raw, error: msg(l.error), errorId: l.error.id}
-      : {line: l.n, text: l.raw, osm: l.rule.osm, notes: l.rule.notes.map(n => ({type: n.k, message: msg(n)}))}),
+      : {line: l.n, text: l.raw, osm: l.rule.text, notes: l.rule.notes.map(n => ({type: n.k, message: msg(n)}))}),
     overlaps: a.overlaps.map(msg),
-    publicHolidayNote: a.phNote ? msg(a.phNote) : '',
+    hasPublicHolidays: a.hasPh,
   };
 }

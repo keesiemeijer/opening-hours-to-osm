@@ -30,7 +30,7 @@ export function buildLang(code){
     add((L.daysuffix||[]).map(s => long+s), 'day', {d:i}); // montags, maandags, Mondays
   });
   add(L.range, 'range'); add(['-','–','—'], 'range', {sym:true});
-  add(L.list, 'list'); add(L.closed, 'closed'); add(L.filler||[], 'filler'); add(L.openStart||[], 'openstart');
+  add(L.list, 'list'); add(L.closed, 'closed'); add(L.filler||[], 'filler'); add(L.openStart||[], 'openstart'); add(L.holidays||[], 'ph');
   add(L.everyday||[], 'span', {a:0,b:6}); add(L.weekend||[], 'span', {a:5,b:6}); add(L.weekdays||[], 'span', {a:0,b:4});
   const am = ['am', ...(L.am||[])].map(n), pm = ['pm', ...(L.pm||[])].map(n);
   return {L, n, info, vocab: vocab.sort((a,b)=>b.w.length-a.w.length),

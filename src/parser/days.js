@@ -27,6 +27,8 @@ export function scanDays(str, ctx){
     }
     toks.push({...hit, src: str.slice(i, i+hit.w.length)}); i += hit.w.length;
   }
+  // "Zon- en feestdagen", "Sonn- und Feiertage": a dash right before a list word is an elided compound, not a range
+  for (let k = toks.length - 2; k >= 0; k--) if (toks[k].t === 'range' && toks[k].sym && toks[k+1].t === 'list') toks.splice(k, 1);
   // "daily" / "every day" stand in for Mo-Su
   return toks.filter(t => t.t !== 'filler').flatMap(t => t.t === 'span'
     ? [{t:'day',d:t.a,w:'--'},{t:'range',w:'-'},{t:'day',d:t.b,w:'--'}] : [t]);
@@ -71,7 +73,7 @@ export function readDayList(toks, ctx, notes){
   // Single-letter day names (e.g. Spanish L-V) are easy to hit by accident, so show how they were read
   const single = [...new Map(toks.filter(t => t.t === 'day' && t.w.length === 1).map(t => [t.src.toUpperCase(), ctx.info[t.d].long])).entries()];
   if (single.length) notes.push({k:'note', id:'single_letter', params:{pairs: {unit: single.map(([s,l]) => s+' = '+l)}}});
-  const items = [], used = []; let i = 0;
+  const items = [], used = []; let i = 0, ph = false; // ph: a public holiday word is part of the list
   const dayAt = (k, prev) => {
     const t = toks[k];
     if (!t){
@@ -88,18 +90,21 @@ export function readDayList(toks, ctx, notes){
     return t.d;
   };
   while (i < toks.length){
-    const a = dayAt(i++);
-    if (toks[i] && toks[i].t === 'range'){
-      const b = dayAt(i+1, toks[i]); i += 2;
-      items.push(a === b ? OSM_DAYS[a] : OSM_DAYS[a]+'-'+OSM_DAYS[b]);
-      for (let k = a; ; k = (k+1)%7){ used.push(k); if (k === b) break; }
-    } else { items.push(OSM_DAYS[a]); used.push(a); }
+    if (toks[i].t === 'ph'){ ph = true; i++; }
+    else {
+      const a = dayAt(i++);
+      if (toks[i] && toks[i].t === 'range'){
+        const b = dayAt(i+1, toks[i]); i += 2;
+        items.push(a === b ? OSM_DAYS[a] : OSM_DAYS[a]+'-'+OSM_DAYS[b]);
+        for (let k = a; ; k = (k+1)%7){ used.push(k); if (k === b) break; }
+      } else { items.push(OSM_DAYS[a]); used.push(a); }
+    }
     if (i < toks.length){
       if (toks[i].t !== 'list') fail('separator_between_days');
       i++;
       if (i >= toks.length) fail('separator_dangling');
     }
   }
-  return {items, used};
+  return {items, used, ph};
 }
 

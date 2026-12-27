@@ -22,12 +22,12 @@ import { parse } from './src/index.js';
 
 const r = parse('Montag bis Freitag: 08:00 Uhr bis 18:00 Uhr\nSamstag geschlossen', {
   language: 'de',               // language of the opening hours
-  publicHolidays: 'none',       // or 'closed' to append "PH off"
   messageLanguage: 'en',        // language of the messages in the result
 });
 r.value      // "Mo-Fr 08:00-18:00; Sa off"
 r.complete   // false when some lines could not be parsed
 r.lines      // per line: { line, text, osm, notes } or { line, text, error, errorId }
+r.hasPublicHolidays  // true when the text has a public holiday line
 r.overlaps   // warnings about days that appear on more than one line
 ```
 
@@ -91,7 +91,25 @@ The parser is meant to give a good starting string, not to understand every phra
 Right-to-left languages: set `_dir: 'rtl'` in the table; inserted values are then wrapped in bidi isolates.
 
 ## Known gaps
-No public-holiday or date support in the text (public holidays are a setting), no seasons or months.
+No dates, seasons or months. Public holidays are a day-like word ("Sunday and public holidays", "Feiertage", or a typed `PH:`): they are
+written as separate `PH` rules at the end of the result, so they replace the weekday hours on those days. Only plain public holidays are
+recognised, not bank, statutory, federal or school holidays.
+
+### Public holidays and the checker's "overwrites parts of the previous rule" warning
+After **overnight** opening hours, a `PH` rule (with hours or `off`) often makes the OSM evaluation tool warn
+"This rule overwrites parts of the previous rule". We found no form that avoids the warning and keeps the meaning
+(`,` would add the holiday hours to the weekday hours; moving `PH` earlier changes what it replaces), and the checker is quiet only in some shapes:
+
+| Before `PH` | `PH` rule | Checker |
+|---|---|---|
+| Th, Fr, Sa overnight | `21:00-02:00,21:00-03:00 off` | valid |
+| Th, Fr, Sa overnight | `21:00-03:00 off` | valid |
+| Fr, Sa overnight | `21:00-03:00 off` | warns |
+| Sa overnight | `21:00-03:00 off`, `21:00-02:00,21:00-03:00 off`, `off`, or hours | warns |
+| Sa overnight, then a non-overnight Su rule | `12:00-17:00` | valid |
+
+So the converter keeps the output and says so in a note next to the result. The full list of results, the questions we want to ask, and
+ready-made evaluation-tool links are in [`docs/public-holidays-checker-warning.md`](docs/public-holidays-checker-warning.md).
 Open-ended times ("from 18:00", "18:00 onwards", "18:00+") are written as `18:00+` (closing time unknown); a single time
 without such a marker is an error, and "until 18:00" cannot be stored in OSM (the opening time is needed too).
 See `test/cases.json` for what is covered.

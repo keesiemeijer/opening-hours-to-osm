@@ -26,10 +26,13 @@ export function parseLine(raw, ctx){
     if (!closed) fail('no_times_no_closed');
   } else if (closed) fail('closed_and_times');
 
-  const {items, used} = readDayList(toks, ctx, notes);
+  const {items, used, ph} = readDayList(toks, ctx, notes);
   if (!allday && first >= 0) spans = readSpans(line.slice(first), ctx, notes, openStart);
-  const wraps = !!spans && spans.some(s => { const [a,b] = s.split('-'); return b < a; });
-  return {osm: items.join(',')+' '+(spans ? spans.join(',') : 'off'), used,
-          spill: wraps ? [...new Set(used)].map(k => (k+1)%7) : [], notes, spans: spans || []};
+  const wraps = !!spans && items.length > 0 && spans.some(s => { const [a,b] = s.split('-'); return b < a; });
+  // the weekday part and, separately, the public holiday part: "Sonn- und Feiertage: 12-17" -> "Su 12:00-17:00" + "PH 12:00-17:00"
+  const days = items.length ? items.join(',')+' '+(spans ? spans.join(',') : 'off') : '';
+  const phText = ph ? 'PH '+(spans ? spans.join(',') : 'off') : '';
+  return {osm: days, used, spill: wraps ? [...new Set(used)].map(k => (k+1)%7) : [], notes, spans: spans || [],
+          ph: ph ? {spans} : null, text: [days, phText].filter(Boolean).join('; ')};
 }
 

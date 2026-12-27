@@ -264,6 +264,66 @@
     "fr": "Vendredi : 20h – 2h",
     "pt": "Sexta: 20h – 2h"
    }
+  },
+  {
+   "id": "days and public holidays",
+   "texts": {
+    "en": "Sun & Public Holidays: 12:00 – 17:00",
+    "nl": "Zon- en feestdagen: 12:00 – 17:00",
+    "de": "Sonn- und Feiertage: 12:00 – 17:00",
+    "es": "Domingos y festivos: 12:00 – 17:00",
+    "fr": "Dimanches et jours fériés : 12h – 17h",
+    "pt": "Domingos e feriados: 12h – 17h"
+   },
+   "expect": "Su 12:00-17:00; PH 12:00-17:00"
+  },
+  {
+   "id": "weekend and public holidays",
+   "texts": {
+    "en": "Weekends & Public Holidays: 10:00-14:00",
+    "nl": "Weekend en feestdagen: 10:00-14:00",
+    "de": "Wochenende und Feiertage: 10:00-14:00",
+    "es": "Fines de semana y festivos: 10:00-14:00",
+    "fr": "Week-ends et jours fériés : 10h-14h",
+    "pt": "Fins de semana e feriados: 10h-14h"
+   },
+   "expect": "Sa-Su 10:00-14:00; PH 10:00-14:00"
+  },
+  {
+   "id": "day list and public holidays",
+   "texts": {
+    "en": "Sat, Sun & Public Holidays: 10:00-14:00",
+    "nl": "Za, zo en feestdagen: 10:00-14:00",
+    "de": "Sa, So & Feiertage: 10:00-14:00",
+    "es": "Sábados, domingos y festivos: 10:00-14:00",
+    "fr": "Samedi, dimanche et jours fériés : 10h-14h",
+    "pt": "Sábados, domingos e feriados: 10h-14h"
+   },
+   "expect": "Sa,Su 10:00-14:00; PH 10:00-14:00"
+  },
+  {
+   "id": "public holidays alone",
+   "texts": {
+    "en": "Public holidays: 12:00 – 17:00",
+    "nl": "Feestdagen: 12:00 – 17:00",
+    "de": "Feiertage: 12:00 – 17:00",
+    "es": "Festivos: 12:00 – 17:00",
+    "fr": "Jours fériés : 12h – 17h",
+    "pt": "Feriados: 12h – 17h"
+   },
+   "expect": "PH 12:00-17:00"
+  },
+  {
+   "id": "public holidays closed",
+   "texts": {
+    "en": "Public holidays: closed",
+    "nl": "Feestdagen: gesloten",
+    "de": "Feiertage: geschlossen",
+    "es": "Festivos: cerrado",
+    "fr": "Jours fériés : fermé",
+    "pt": "Feriados: fechado"
+   },
+   "expect": "PH off"
   }
  ],
  "everyLanguage": [
@@ -271,6 +331,11 @@
    "id": "24/7",
    "expect": "Mo-Su 00:00-24:00",
    "text": "24/7"
+  },
+  {
+   "id": "PH typed",
+   "expect": "PH 12:00-17:00",
+   "text": "PH: 12:00 – 17:00"
   }
  ]
 }

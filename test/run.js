@@ -1,6 +1,6 @@
 // Tests for the parser and the web page logic. Run:  npm test
 // - test/cases.json: real-world lines with the expected result (English rendering). Add yours there:
-//   append {"lang":"nl","ph":"none","text":"..."} WITHOUT "expect", run the tests, check the printed result, paste it in as "expect".
+//   append {"lang":"nl","text":"..."} WITHOUT "expect", run the tests, check the printed result, paste it in as "expect".
 // - the rest of this file checks the message tables, the page language, the static page texts and the build.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,20 +20,19 @@ const problem = msg => { failed++; console.log('FAIL ' + msg); };
 const eq = (a, b, what) => { if (a !== b) problem(what + ': expected ' + JSON.stringify(b) + ', got ' + JSON.stringify(a)); };
 
 // ---------- 0. opening-hours language files: required settings (checked first, so a broken file gives a clear message) ----------
-Object.entries(LANGS).forEach(([code, L]) => ['name', 'range', 'list', 'closed', 'extra', 'sample', 'openStart', 'openEnd', 'until'].forEach(k => { if (!(k in L)) problem('[language ' + code + '] missing setting "' + k + '"'); }));
+Object.entries(LANGS).forEach(([code, L]) => ['name', 'range', 'list', 'closed', 'extra', 'sample', 'openStart', 'openEnd', 'until', 'holidays'].forEach(k => { if (!(k in L)) problem('[language ' + code + '] missing setting "' + k + '"'); }));
 Object.entries(LANGS).forEach(([code, L]) => { if (L.extra.length !== 7) problem('[language ' + code + '] "extra" needs 7 entries (Monday first)'); });
 
 if (failed){ console.log('Fix the language files first.'); process.exit(1); }
 
 // ---------- 1. cases ----------
 function snapshot(c, lang = 'en'){
-  const a = analyze(c.text, buildLang(c.lang), c.ph), T = m => t(m.id, m.params, lang);
+  const a = analyze(c.text, buildLang(c.lang)), T = m => t(m.id, m.params, lang);
   return {
     out: a.errors ? (a.out ? a.out + '  ' + t('incomplete', {}, lang) : '') : a.out,
     rows: a.lines.map(l => l.error ? 'ERR: ' + T(l.error)
-      : l.rule.osm + l.rule.notes.map(n => ' / ' + (n.k === 'warn' ? '⚠ ' + t('label_warning', {}, lang) + ' ' : 'ℹ ') + T(n)).join('')),
+      : l.rule.text + l.rule.notes.map(n => ' / ' + (n.k === 'warn' ? '⚠ ' + t('label_warning', {}, lang) + ' ' : 'ℹ ') + T(n)).join('')),
     warn: a.overlaps.map(T),
-    ph: a.phNote ? T(a.phNote) : '',
   };
 }
 const CASES = JSON.parse(read('test/cases.json'));
@@ -41,7 +40,7 @@ CASES.forEach((c, i) => {
   const actual = JSON.stringify(snapshot(c));
   if (!c.expect) return problem('#' + i + ' has no "expect" yet. Actual result: ' + actual);
   if (actual !== JSON.stringify(c.expect)){
-    problem('#' + i + ' [' + c.lang + ', holidays ' + c.ph + '] ' + JSON.stringify(c.text) + '\n  expected: ' + JSON.stringify(c.expect) + '\n  actual:   ' + actual);
+    problem('#' + i + ' [' + c.lang + '] ' + JSON.stringify(c.text) + '\n  expected: ' + JSON.stringify(c.expect) + '\n  actual:   ' + actual);
   }
 });
 
@@ -176,8 +175,10 @@ Object.entries(LANGS).forEach(([code, L]) => {
   const tried = []; await validator.loadValidator(() => {}, ['u1', 'u2'], async u => { tried.push(u); if (u === 'u1') throw new Error('404'); globalThis.opening_hours = ohStub; });
   eq(validator.validatorState(), 'ready', 'checker: second address works'); eq(tried.join(), 'u1,u2', 'checker: addresses tried in order');
   // what the page shows
-  const v = (out, errors = 0, ph = 'none') => app.validationHtml(out, errors, ph);
+  const v = (out, errors = 0, hasPh = true) => app.validationHtml(out, errors, hasPh, 'closed');
   if (!v('Mo 09:00-17:00').includes('✓')) problem('checker ready: valid result should show the check mark');
+  if (v('Mo 09:00-17:00', 0, true).includes('PH: closed')) problem('no hint about public holidays when the text has a PH line');
+  if (!v('Mo 09:00-17:00', 0, false).includes('PH: closed')) problem('hint about public holidays (with the closed word) when the text has none');
   globalThis.__warnings = ['There was no PH (public holiday) specified. etc', 'Another real warning'];
   const w = v('Mo 09:00-17:00'); if (!w.includes('Another real warning') || w.includes('no PH')) problem('checker: warnings are shown, the generic holiday one is hidden: ' + w);
   delete globalThis.__warnings;
@@ -195,7 +196,9 @@ Object.entries(LANGS).forEach(([code, L]) => {
   const d = parse('Maandag 9 - 17', { language: 'nl', messageLanguage: 'nl' });
   eq(d.complete, false, 'parse(): incomplete'); eq(d.lines[0].errorId, 'time_unclear_unit', 'parse(): error id');
   if (!d.lines[0].error.includes('onduidelijk')) problem('parse(): messageLanguage is not used');
-  eq(parse('Mon-Fri 09:00-17:00', { publicHolidays: 'closed' }).value, 'Mo-Fr 09:00-17:00; PH off', 'parse(): public holidays');
+  const ph = parse('Mon-Fri 09:00-17:00\nPublic holidays: closed');
+  eq(ph.value, 'Mo-Fr 09:00-17:00; PH off', 'parse(): public holidays'); eq(ph.hasPublicHolidays, true, 'parse(): hasPublicHolidays');
+  eq(parse('Mon-Fri 09:00-17:00').hasPublicHolidays, false, 'parse(): no public holidays in the text');
   try { parse('x', { language: 'xx' }); problem('parse(): unknown language should throw'); } catch (e) { /* expected */ }
 }
 

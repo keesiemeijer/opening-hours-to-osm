@@ -7,6 +7,7 @@
              openStart / openEnd (words before / after a single time that make it open-ended: "from 18:00", "18:00 onwards"; the first openStart word is used in messages), until (range words that, followed by one time, mean "until": only a closing time),
              noon / midnight (words for 12:00 and 00:00; after a range word midnight means 24:00), timeAliasNote (text for the panel),
              rewrite (list of [RegExp, replacement] applied to the cleaned-up line first; for day names that contain digits), dayAliasNote (text for the panel that explains them),
+             holidays (words for public holidays, written as PH; a day-like word: "Sunday and holidays"),
              minWords (a word right after the minutes, e.g. "9h30min"),
              timeRange (range words that only count between two times, e.g. Portuguese "às" in "das 9h às 17h"),
              allday / everyday / weekend / weekdays (phrases; omit weekdays where the local word is ambiguous, e.g. German "werktags"). */
