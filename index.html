@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opening hours to OSM</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#1c1d1f;--mute:#62666d;--line:#dcdcd4;--acc:#1f6f5c;--ok:#1f6f5c;--bad:#b3261e;--warn:#8a5a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141615;--card:#1d201f;--ink:#ecece8;--mute:#9a9fa5;--line:#34383a;--acc:#5fc4a8;--ok:#5fc4a8;--bad:#ff8a80;--warn:#e5b25d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141615;--card:#1d201f;--ink:#ecece8;--mute:#9a9fa5;--line:#34383a;--acc:#5fc4a8;--ok:#5fc4a8;--bad:#ff8a80;--warn:#e5b25d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{font-weight:600;display:block;margin-bottom:6px}
+select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+textarea{min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;resize:vertical}
+select{max-width:260px}
+code,.out{font-family:ui-monospace,Menlo,Consolas,monospace}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;word-break:break-word;min-height:2.6em}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.note{color:var(--mute)}
+.msg{margin:8px 0 0}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.guide p{margin:6px 0}.guide ul{margin:6px 0 12px;padding-left:20px}
+.btn{display:inline-block;margin-top:10px;padding:7px 12px;border:1px solid var(--acc);border-radius:8px;color:var(--acc);text-decoration:none;font-weight:600}
+.btn:hover{background:var(--bg)}.btn[hidden]{display:none}
+.alert{border-left:3px solid var(--warn);padding:4px 10px;margin:0 0 8px}
+button.btn{font:inherit;font-weight:600;background:transparent;cursor:pointer}
+button.btn:disabled{opacity:.45;cursor:default}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.actions .btn{margin-top:0}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1 data-i18n="title"></h1>
+<p class="lead" data-i18n-html="lead"></p>
+
+<div class="card">
+  <label for="plang">🌐 <span data-i18n="label_page_language"></span></label>
+  <select id="plang"></select>
+  <p class="msg note" id="trnotice" hidden></p>
+</div>
+
+<div class="card guide">
+  <h2 data-i18n="guide_title"></h2>
+  <p data-i18n-html="guide_intro"></p>
+  <p><code>Mo-Fr 08:00-12:00</code></p>
+  <p data-i18n-html="guide_parts"></p>
+  <p data-i18n-html="guide_days"></p>
+  <p data-i18n-html="guide_intervals"></p>
+  <p><code>Mo-Fr 08:00-12:00, 13:00-17:30</code></p>
+  <p data-i18n-html="guide_closed"></p>
+  <p data-i18n-html="guide_times_intro"></p>
+  <ul>
+    <li data-i18n-html="guide_time_24"></li>
+    <li data-i18n-html="guide_time_ampm"></li>
+    <li data-i18n-html="guide_time_word"></li>
+    <li data-i18n-html="guide_time_dash"></li>
+    <li data-i18n-html="guide_time_open"></li>
+  </ul>
+  <p data-i18n-html="guide_allday"></p>
+  <p data-i18n-html="guide_ph"></p>
+  <p data-i18n-html="guide_rules"></p>
+</div>
+
+<div class="card">
+  <label for="lang" data-i18n="label_hours_language"></label>
+  <select id="lang"></select>
+</div>
+
+<div class="card">
+  <label for="input" data-i18n="label_hours_input"></label>
+  <textarea id="input" spellcheck="false"></textarea>
+  <div class="actions">
+    <button type="button" class="btn" id="example" data-i18n="btn_example"></button>
+    <button type="button" class="btn" id="clear" data-i18n="btn_clear"></button>
+  </div>
+</div>
+
+<div class="card">
+  <label>OSM opening_hours</label>
+  <div class="out" id="output"></div>
+  <div class="msg" id="validation"></div>
+  <div class="actions">
+    <button type="button" class="btn" id="copy" disabled data-i18n="btn_copy"></button>
+    <a class="btn" id="check" target="_blank" rel="noopener noreferrer" hidden data-i18n="btn_check"></a>
+    <span class="msg note" id="copied" role="status" aria-live="polite"></span>
+  </div>
+  <div class="tablewrap" style="margin-top:12px">
+    <table><thead><tr><th>#</th><th data-i18n="th_line"></th><th data-i18n="th_result"></th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</div>
+
+<div class="card">
+  <details open>
+    <summary data-i18n-html="ref_summary"></summary>
+    <div class="tablewrap" style="margin-top:10px">
+      <table><thead><tr><th>OSM</th><th data-i18n="th_fullname"></th><th data-i18n="th_abbr"></th></tr></thead><tbody id="days"></tbody></table>
+    </div>
+    <p class="msg" id="vocab"></p>
+  </details>
+</div>
+</main>
+
+<script>
+(function(){
+const __defs = {}, __cache = {};
+function __require(id){ if (!__cache[id]){ __cache[id] = {}; __defs[id](__cache[id], __require); } return __cache[id]; }
+__defs['languages/en.js'] = function(exports, __require){
+// Opening-hours language: en. The settings are explained in ./index.js
+exports.default = {name:'English',range:['to','through','until','till'],list:['and'],closed:['closed','off'],daysuffix:['s'],allday:['all day','24 hours','24h','round the clock'],everyday:['daily','every day'],weekend:['weekend','weekends'],weekdays:['weekdays'],filler:['open'],holidays:['public holidays','public holiday','holidays','ph'],openStart:['from','starting at','starting from','as of'],openEnd:['onwards','onward','and later','or later','and after','until late','till late','until closing','till closing','until close','till close'],until:['until','till'],noon:['noon','midday'],midnight:['midnight'],timeAliasNote:'noon, midday = 12:00 · midnight = 00:00 (start) or 24:00 (end)',
+      extra:[['mo','mon'],['tu','tue','tues'],['we','wed'],['th','thu','thur','thurs'],['fr','fri'],['sa','sat'],['su','sun']],
+      sample:'Monday to Friday: 09:00 – 17:00\nSaturday: 10:00 – 14:00'};
+
+
+};
+
+__defs['languages/nl.js'] = function(exports, __require){
+// Opening-hours language: nl. The settings are explained in ./index.js
+exports.default = {name:'Nederlands',range:['t/m','tot en met','tot','t.e.m'],list:['en'],closed:['gesloten','dicht'],unit:['uur','u'],msep:'u',daysuffix:['s','en'],allday:['de hele dag','hele dag','24 uur'],everyday:['dagelijks','elke dag'],weekend:['weekend'],weekdays:['doordeweeks'],filler:['van','geopend','open',"'s"],holidays:['feestdagen','feestdag','ph'],openStart:['vanaf'],openEnd:['en later','of later','tot laat','tot sluitingstijd','tot sluiting'],until:['tot'],midnight:['middernacht'],timeAliasNote:'middernacht = 00:00 (begin) of 24:00 (einde)',
+      extra:[['ma'],['di'],['wo','woe'],['do','don'],['vr','vrij'],['za','zat'],['zo','zon']],
+      sample:'Maandag t/m vrijdag: 09:00 – 17:00\nZaterdag: 10:00 – 14:00'};
+
+
+};
+
+__defs['languages/de.js'] = function(exports, __require){
+// Opening-hours language: de. The settings are explained in ./index.js
+exports.default = {name:'Deutsch',range:['bis'],list:['und','u'],closed:['geschlossen','ruhetag'],unit:['uhr'],daysuffix:['s'],allday:['ganztägig','ganztags','rund um die uhr','24 stunden'],everyday:['täglich','jeden tag'],weekend:['wochenende'],/* no weekdays on purpose: "werktags" often includes Saturday */filler:['von','geöffnet'],holidays:['feiertage','feiertags','feiertag','ph'],openStart:['ab','ab ca'],openEnd:['an','und später','oder später','bis spät','bis ladenschluss','bis open end','open end'],until:['bis'],noon:['mittag'],midnight:['mitternacht'],timeAliasNote:'Mittag = 12:00 · Mitternacht = 00:00 (Beginn) oder 24:00 (Ende)',
+      extra:[['mo'],['di'],['mi'],['do'],['fr'],['sa'],['so','sonn']],
+      sample:'Montag bis Freitag: 09:00 – 17:00 Uhr\nSamstag: 10:00 – 14:00 Uhr'};
+
+
+};
+
+__defs['languages/es.js'] = function(exports, __require){
+// Opening-hours language: es. The settings are explained in ./index.js
+exports.default = {name:'Español',range:['a','al','hasta'],list:['y'],closed:['cerrado','cerrada','descanso'],allday:['todo el día','24 horas','las 24 horas'],everyday:['todos los días','a diario'],weekend:['fin de semana','fines de semana'],weekdays:['entre semana'],unit:['h','hs','hrs','horas'],msep:'h',am:['a m'],pm:['p m'],
+      filler:['de','del','el','la','las','los','abierto'],holidays:['días festivos','día festivo','festivos','festivo','días feriados','feriados','ph'],openStart:['desde las','desde la','desde','a partir de las','a partir de la','a partir del','a partir de'],openEnd:['en adelante','y más tarde','o más tarde','y después','hasta tarde','hasta el cierre'],until:['hasta'],noon:['mediodía','medio día'],midnight:['medianoche','media noche'],timeAliasNote:'mediodía = 12:00 · medianoche = 00:00 (inicio) o 24:00 (fin)',
+      extra:[['l','lu'],['m','ma'],['x','mi'],['j','ju'],['v','vi'],['s','sa','sabados'],['d','do','domingos']],
+      sample:'Lunes a viernes: 9:00 – 17:00\nSábado: 10:00 – 14:00'};
+
+
+};
+
+__defs['languages/fr.js'] = function(exports, __require){
+// Opening-hours language: fr. The settings are explained in ./index.js
+exports.default = {name:'Français',range:['au','jusqu\u2019au','jusqu\u2019à','a','à'],list:['et'],closed:['fermé','ferme'],allday:['toute la journée','24h/24','24 heures'],everyday:['tous les jours','quotidien'],weekend:['week-end','weekend','week-ends','weekends'],weekdays:['en semaine'],unit:['h'],msep:'h',minWords:['min'],filler:['de','du','ouvert','le','les','tous'],holidays:['jours fériés','jour férié','fériés','férié','ph'],openStart:['à partir de','à partir d\u2019','dès'],openEnd:['et plus tard','ou plus tard','et après','jusqu\u2019à tard','jusqu\u2019à la fermeture'],until:['jusqu\u2019à'],noon:['midi'],midnight:['minuit'],timeAliasNote:'midi = 12:00 · minuit = 00:00 (début) ou 24:00 (fin)',daysuffix:['s'],
+      extra:[['lu','lun'],['ma','mar'],['me','mer','merc'],['je','jeu'],['ve','ven','vend'],['sa','sam'],['di','dim']],
+      sample:'Lundi au vendredi : 9h00 – 17h00\nSamedi : 10h00 – 14h00'};
+
+
+};
+
+__defs['languages/pt.js'] = function(exports, __require){
+// Opening-hours language: pt. The settings are explained in ./index.js
+// No "weekdays" word on purpose: "dias úteis" is not always Monday to Friday.
+// `rewrite` turns ordinal day names (2ª / 2.ª / 2ª feira / 2ª-feira / 2º / 2a feira = segunda-feira ... 6ª = sexta-feira) into day names.
+// It runs on the cleaned-up text: lowercase, accents and dots removed, and ª / º already turned into a / o.
+exports.default = {name:'Português',range:['a','à','até','até a','até à'],timeRange:['às','ao','até às','até ao'],noon:['meio-dia','meio dia'],midnight:['meia-noite','meia noite'],list:['e'],closed:['fechado','fechada','encerrado','encerrada'],allday:['o dia todo','todo o dia','24 horas','24h'],everyday:['todos os dias','todo dia','diariamente'],weekend:['fim de semana','fins de semana','fim-de-semana'],unit:['h','hs','hrs','horas'],msep:'h',minWords:['min','minutos'],
+      filler:['de','do','da','das','dos','aos','ao','no','na','nos','nas','às','aberto','aberta'],holidays:['dias feriados','dia feriado','feriados','feriado','ph'],openStart:['a partir das','a partir da','a partir de','a partir do'],openEnd:['em diante','e depois','e mais tarde','ou mais tarde','até tarde','até mais tarde','até fechar','até ao fecho','até o fechamento','até ao fechamento'],until:['até','até às','até a'],
+      extra:[['seg','segunda','segundas','segundas-feiras'],['ter','terca','tercas','tercas-feiras'],['qua','quarta','quartas','quartas-feiras'],['qui','quinta','quintas','quintas-feiras'],['sex','sexta','sextas','sextas-feiras'],['sab','sabados'],['dom','domingos']],
+      rewrite:[[/(?<![\d:.,])([2-6])[ao](?:-?\s*feira|f(?![a-z]))?(?![a-z\d])/gu, (m, d) => ({2:'segunda', 3:'terca', 4:'quarta', 5:'quinta', 6:'sexta'})[d]]],
+      timeAliasNote:'meio-dia = 12:00 · meia-noite = 00:00 (início) ou 24:00 (fim)',
+      dayAliasNote:'2ª, 2.ª feira = segunda-feira · 3ª = terça-feira · 4ª = quarta-feira · 5ª = quinta-feira · 6ª = sexta-feira',
+      sample:'Segunda a sexta: 9h00 – 17h00\nSábado: 10h00 – 14h00'};
+
+
+};
+
+__defs['languages/index.js'] = function(exports, __require){
+/* ADDING A LANGUAGE: copy a file in this folder (for example nl.js), fill in the settings and add it to LANGS below. The parser code itself needs no changes (real languages often still need small fixes, see the README).
+   Weekday names come from Intl; `extra` adds short forms (one array of 7 per day, Monday first).
+   Required: name, range, list, closed, extra, sample (a 2-line example: shown as the placeholder and inserted by the Example button).
+   Optional: filler (ignored words), unit (time words like "uur"), am/pm (words besides AM/PM),
+             trail (words after the end time), daysuffix (endings added to full day names, e.g. "s" for German montags), msep (extra hour/minute separator, e.g. "h" for 17h30),
+             digits (10 characters, if the site uses non-ASCII digits), spaced:false (no spaces between words, e.g. Chinese),
+             openStart / openEnd (words before / after a single time that make it open-ended: "from 18:00", "18:00 onwards"; the first openStart word is used in messages), until (range words that, followed by one time, mean "until": only a closing time),
+             noon / midnight (words for 12:00 and 00:00; after a range word midnight means 24:00), timeAliasNote (text for the panel),
+             rewrite (list of [RegExp, replacement] applied to the cleaned-up line first; for day names that contain digits), dayAliasNote (text for the panel that explains them),
+             holidays (words for public holidays, written as PH; a day-like word: "Sunday and holidays"),
+             minWords (a word right after the minutes, e.g. "9h30min"),
+             timeRange (range words that only count between two times, e.g. Portuguese "às" in "das 9h às 17h"),
+             allday / everyday / weekend / weekdays (phrases; omit weekdays where the local word is ambiguous, e.g. German "werktags"). */
+const en = __require('languages/en.js').default;
+const nl = __require('languages/nl.js').default;
+const de = __require('languages/de.js').default;
+const es = __require('languages/es.js').default;
+const fr = __require('languages/fr.js').default;
+const pt = __require('languages/pt.js').default;
+
+const LANGS = { en, nl, de, es, fr, pt };
+
+exports.LANGS = LANGS;
+};
+
+__defs['messages/en.js'] = function(exports, __require){
+// Page texts in language: en. Every id must also exist in en.js (English is the complete fallback).
+exports.default = {
+  _listLocale: 'en-GB', // "Monday, Tuesday and Wednesday" (no serial comma)
+  _reviewed: true,
+  label_warning: 'Warning:',
+  incomplete: '(incomplete: fix the lines marked in red)',
+  nothing_to_parse: 'Nothing to parse yet.',
+  internal_error: 'Internal error: {detail}',
+  // errors
+  unknown_word: 'Unknown word “{word}”.',
+  slash_between_days: 'A slash between days is unclear, because it can mean “and” or “to”. Write “{a}, {b}” for both days or “{a}-{b}” for a range.',
+  closed_not_last: 'The “closed” word must come after the days.',
+  closed_and_allday: 'A day or range of days can’t be both “closed” and “open all day”.',
+  closed_and_times: 'A day or range of days can’t be both “closed” and have opening hours.',
+  no_times_no_closed: 'No opening times (like 17:00 – 01:00) and no “closed” word found.',
+  no_weekday: 'No weekday found.',
+  day_after_range: '“{word}” needs a day after it, as in “Monday to Friday”. Found the times instead.',
+  days_end: 'The days end unexpectedly.',
+  expected_weekday: 'Expected a weekday but found “{found}”.',
+  expected_weekday_sep: 'Expected a weekday but found a separator.',
+  separator_between_days: 'Expected a separator between the days. Put each rule on its own line.',
+  separator_dangling: 'A separator (comma or “and”) must be followed by another day. Found the times instead.',
+  time_unclear: '“{shown}” is unclear: write minutes (17:00), AM/PM (5 PM). A bare number is not guessed.',
+  time_unclear_unit: '“{shown}” is unclear: write minutes (17:00), AM/PM (5 PM) or “{unit}” (17 {unit}). A bare number is not guessed.',
+  time_minutes: '“{shown}” has invalid minutes.',
+  time_ampm_hour: '“{shown}” combines AM/PM with hour {hour}. With AM/PM the hour must be 1–12.',
+  time_24h_invalid: '“{shown}” is not a valid 24-hour time.',
+  time_mixed: 'This line mixes AM/PM and 24-hour times. Write AM/PM after every time (5:00 PM – 1:00 AM) or use 24-hour times only. A shared marker like “5–10 PM” is not guessed.',
+  time_unreadable: 'Could not read “{text}” as a time range. Expected e.g. {example}.',
+  text_after_times: 'Unexpected text “{text}” after the opening times. Put each rule on its own line.',
+  // notes and warnings
+  dash_separator: 'Read the dash after the days as a separator between the days and the times.',
+  unit_shared: 'Assumed the time word applies to both times: read as “{a} – {b}”.',
+  overnight_suspicious: '“{start} – {end}” runs overnight and ends at {end} the next day. If the end time was meant as an afternoon time, write it with PM or as 24-hour time.',
+  single_letter: 'Single-letter day names were read as: {pairs}.',
+  allday_read: 'Read “{phrase}” as open all day (00:00-24:00).',
+  off_left_out: 'Left out of the result: this day is closed except for the hours running over midnight from the rule above, so “off” would wrongly close those hours.',
+  overlap: {
+    one: '{days} is listed on more than one line (lines {lines}). The later line replaces the earlier one for that day.',
+    other: '{days} are listed on more than one line (lines {lines}). The later line replaces the earlier one for those days.',
+  },
+  ph_note_overnight: 'Some opening hours run past midnight, so “PH off” is limited to the opening hours. A plain “PH off” would also close the morning hours that belong to the night before. The OSM checker may still warn that this rule overwrites parts of the previous rule. That is expected here: removing the time limit to avoid the warning would close those morning hours.',
+  // validation
+  validator_not_loaded: 'The opening_hours.js validator could not be loaded, so the result was not checked.',
+  validator_warnings: 'opening_hours.js warnings:',
+  validator_rejected: 'opening_hours.js rejected the result: {error}',
+  translation_notice: 'This translation has not been checked by a native speaker yet. Some messages may sound unnatural or be wrong.',
+  title: "Opening hours to OSM",
+  lead: "Paste opening hours copied from a website, one rule per line, choose the language they are written in, and get an OpenStreetMap <code>opening_hours</code> value.",
+  label_page_language: "Page language",
+  label_hours_language: "Language of the opening hours",
+  label_hours_input: "Opening hours (one rule per line)",
+  btn_check: "Check in the OSM validator ↗",
+  th_line: "Line",
+  th_result: "Result",
+  th_fullname: "Full name",
+  th_abbr: "Abbreviations",
+  ref_summary: "Accepted words for {lang}",
+  ref_range: "<b>Range words:</b> {words} and a dash (“-”, “–”, “—”)",
+  ref_list: "<b>List words:</b> {words}",
+  ref_closed: "<b>Closed:</b> {words}",
+  ref_ignored: "<b>Ignored:</b> {words}",
+  ref_dayforms: "<b>Day forms:</b> full day names also work with “{suffix}” added, e.g. {ex1}, {ex2}",
+  ref_none: "none",
+  ref_none_spell: "none (spell out the days)",
+  ref_allday_examples: "All day: {allday}; every day (Mo-Su): {everyday}; weekend (Sa-Su): {weekend}; weekdays (Mo-Fr): {weekdays}.",
+  guide_title: "How to write the opening hours",
+  guide_intro: "Write one rule per line. A rule has a <b>day part</b> followed by a <b>time part</b>:",
+  guide_parts: "Here <code>Mo-Fr</code> is the day part and <code>08:00-12:00</code> is the time part. The day part always comes before the time part; a colon or a dash between them is fine.",
+  guide_intervals: "<b>Multiple time intervals</b> on the same days are separated by a comma, “+”, “/”, “&amp;” or the language’s word for “and”:",
+  guide_closed: "<b>Closed days</b> use the closed word of the selected language, for example {closedex}.",
+  guide_times_intro: "<b>Times</b> can be written in these ways:",
+  guide_time_24: "24-hour: <code>17:00</code>, <code>17.00</code>",
+  guide_time_ampm: "AM/PM: <code>5 PM</code>, <code>5:30 pm</code>",
+  guide_time_word: "With a time word, depending on the language: {unitex}. If only one time of a range has the time word, it is applied to both ({sharedex}), and the table tells you when this happened.",
+  guide_unit_none: "not used in this language",
+  guide_shared_none: "not applicable here",
+  guide_allday: "<b>Special words:</b> {alldayex} An all-day phrase replaces the time part ({alldayline} becomes <code>Sa 00:00-24:00</code>), and <code>24/7</code> on its own line means every day, 00:00-24:00.",
+  guide_rules: "AM/PM must follow <i>every</i> time, and 24-hour and AM/PM times can’t be mixed on one line. A bare number such as <code>17</code> is never guessed. Overnight times that look suspicious get a warning. If a line can’t be parsed, the table below tells you which part was the problem.",
+  guide_days: "Use the weekday names of the language you selected (the full list is further down). Days can be a range, {ex1} or {ex2}, or a list, {ex3}. In a list, separate the days with a comma, “+”, “&amp;” or the language’s word for “and”. A slash between days is not accepted, because it can mean “and” or “to”.",
+  guide_time_dash: "Between the two times of an interval: a dash (<code>-</code>, <code>–</code>, <code>—</code> or a similar character) or the language’s word for “to”",
+  ref_symbols: "<b>Separators:</b> between days {days}; between time intervals {times}",
+  btn_copy: "Copy",
+  copied: "Copied",
+  copy_failed: "Could not copy. Select the text and copy it yourself.",
+  btn_clear: "Clear",
+  btn_example: "Example",
+  validator_not_loaded: "The opening_hours.js checker could not be loaded (it may be blocked, or you may be offline), so the result was not checked.",
+  validator_loading: "Loading the opening_hours.js checker…",
+  ref_timerange: "<b>Range words between times only:</b> {words}",
+  ref_aliases: "<b>Other day names:</b> {text}",
+  ref_timealiases: "<b>Other time words:</b> {text}",
+  time_alone: "A single time (“{shown}”) has no closing time. If it is open-ended, write “{from} {shown}” or “{shown}+”; otherwise add the closing time.",
+  closing_only: "“{word}” followed by a single time gives only a closing time. OSM needs the opening time as well: write both times, for example 09:00 – 18:00.",
+  open_end: "Closing time unknown: written as {time}+. If you can find the closing time, add it.",
+  guide_time_open: "Open-ended (no closing time): {openex}. The result is written as <code>18:00+</code>, meaning the closing time is unknown.",
+  ref_open: "<b>Open-ended times:</b> before the time {start}; after the time {end}; or a “+” after the time",
+  ph_found: "Public holidays found: written as PH. Which dates count depends on the country, so check that this matches the website.",
+  ph_overnight: "On public holidays this rule replaces all hours, including hours that run past midnight from the evening before. The OSM checker may warn that this rule overwrites parts of the previous rule; for public holidays that is expected.",
+  ph_reordered: "Moved to the end of the result: a public holiday rule has to come after the weekday rules to replace them.",
+  valid_ok: "Valid OSM opening_hours (checked with opening_hours.js).",
+  ph_hint: "No public holidays in the text. If the place is closed on public holidays, add a line “PH: {closed}”.",
+  overlap_ph: "Public holidays are given on more than one line (lines {lines}). The later line replaces the earlier one.",
+  guide_ph: "<b>Public holidays</b> are written as a day, for example {phex}. In the result they appear as <code>PH</code>, always at the end, so they replace the weekday hours on those days. Other kinds, such as bank, statutory or federal holidays, are not recognised.",
+  ref_holidays: "<b>Public holidays:</b> {words}",
+};
+
+
+};
+
+__defs['messages/nl.js'] = function(exports, __require){
+// Page texts in language: nl. Every id must also exist in en.js (English is the complete fallback).
+exports.default = {
+  _reviewed: false, // set to true once a native speaker has checked this table
+  label_warning: "Waarschuwing:",
+  incomplete: "(onvolledig: corrigeer de rood gemarkeerde regels)",
+  nothing_to_parse: "Er is nog niets om te verwerken.",
+  internal_error: "Interne fout: {detail}",
+  unknown_word: "Onbekend woord “{word}”.",
+  slash_between_days: "Een schuine streep tussen dagen is onduidelijk, want het kan “en” of “tot” betekenen. Schrijf “{a}, {b}” voor beide dagen of “{a}-{b}” voor een reeks.",
+  closed_not_last: "Het woord “gesloten” moet na de dagen staan.",
+  closed_and_allday: "Een dag of reeks dagen kan niet tegelijk “gesloten” en “de hele dag open” zijn.",
+  closed_and_times: "Een dag of reeks dagen kan niet tegelijk “gesloten” zijn en openingstijden hebben.",
+  no_times_no_closed: "Geen openingstijden (zoals 17:00 – 01:00) en geen woord voor “gesloten” gevonden.",
+  no_weekday: "Geen weekdag gevonden.",
+  day_after_range: "“{word}” moet gevolgd worden door een dag, zoals in “maandag tot vrijdag”. In plaats daarvan staan er tijden.",
+  days_end: "De dagen eindigen onverwacht.",
+  expected_weekday: "Een weekdag verwacht, maar “{found}” gevonden.",
+  expected_weekday_sep: "Een weekdag verwacht, maar een scheidingsteken gevonden.",
+  separator_between_days: "Een scheidingsteken tussen de dagen verwacht. Zet elke combinatie van dagen en tijden op een eigen regel.",
+  separator_dangling: "Na een scheidingsteken (komma of “en”) moet nog een dag volgen. In plaats daarvan staan er tijden.",
+  time_unclear: "“{shown}” is onduidelijk: schrijf minuten (17:00) of AM/PM (5 PM). Een getal zonder eenheid is niet geldig.",
+  time_unclear_unit: "“{shown}” is onduidelijk: schrijf minuten (17:00), AM/PM (5 PM) of “{unit}” (17 {unit}). Een getal zonder eenheid is niet geldig.",
+  time_minutes: "“{shown}” heeft ongeldige minuten.",
+  time_ampm_hour: "“{shown}” combineert AM/PM met uur {hour}. Bij AM/PM moet het uur 1–12 zijn.",
+  time_24h_invalid: "“{shown}” is geen geldige tijd in 24-uursnotatie.",
+  time_mixed: "Deze regel combineert AM/PM en 24-uurstijden. Zet AM/PM achter elke tijd (5:00 PM – 1:00 AM) of gebruik alleen 24-uurstijden. Een gedeelde aanduiding zoals “5–10 PM” wordt niet geraden.",
+  time_unreadable: "“{text}” kon niet als tijdreeks worden gelezen. Verwacht bijvoorbeeld {example}.",
+  text_after_times: "Onverwachte tekst “{text}” na de openingstijden. Zet elke combinatie van dagen en tijden op een eigen regel.",
+  dash_separator: "Het streepje na de dagen is gelezen als scheidingsteken tussen de dagen en de tijden.",
+  unit_shared: "Aangenomen dat het tijdwoord voor beide tijden geldt: gelezen als “{a} – {b}”.",
+  overnight_suspicious: "“{start} – {end}” loopt door tot na middernacht en eindigt de volgende dag om {end}. Als de eindtijd in de middag bedoeld was, schrijf die dan met PM of in 24-uursnotatie.",
+  single_letter: "Dagnamen van één letter zijn gelezen als: {pairs}.",
+  allday_read: "“{phrase}” is gelezen als de hele dag open (00:00-24:00).",
+  off_left_out: "Weggelaten uit het resultaat: deze dag is gesloten, behalve de uren die vanaf de regel hierboven na middernacht doorlopen. “off” zou die uren ten onrechte sluiten.",
+  overlap: {
+    one: "{days} staat op meer dan één regel (regels {lines}). De latere regel vervangt de eerdere voor die dag.",
+    other: "{days} staan op meer dan één regel (regels {lines}). De latere regel vervangt de eerdere voor die dagen.",
+  },
+  ph_note_overnight: "Sommige openingstijden lopen door tot na middernacht, daarom is “PH off” beperkt tot de openingstijden. Een gewone “PH off” zou ook de ochtenduren sluiten die bij de vorige avond horen. De OSM-controle kan toch waarschuwen dat deze regel delen van de vorige regel overschrijft. Dat is hier te verwachten: de tijdsbeperking weghalen om de waarschuwing te vermijden zou die ochtenduren sluiten.",
+  validator_not_loaded: "De opening_hours.js-controle kon niet worden geladen (mogelijk geblokkeerd, of je bent offline), dus het resultaat is niet gecontroleerd.",
+  validator_warnings: "Waarschuwingen van opening_hours.js:",
+  validator_rejected: "opening_hours.js heeft het resultaat afgewezen: {error}",
+  translation_notice: "Deze vertaling is nog niet gecontroleerd door een moedertaalspreker. Sommige meldingen kunnen onnatuurlijk of onjuist zijn.",
+  title: "Openingstijden naar OSM",
+  lead: "Plak openingstijden die van een website zijn gekopieerd, met één combinatie van dagen en tijden per regel, kies de taal waarin ze geschreven zijn en krijg een OpenStreetMap-waarde voor <code>opening_hours</code>.",
+  label_page_language: "Paginataal",
+  label_hours_language: "Taal van de openingstijden",
+  label_hours_input: "Openingstijden (één combinatie van dagen en tijden per regel)",
+  btn_check: "Controleren in de OSM-validator ↗",
+  th_line: "Regel",
+  th_result: "Resultaat",
+  th_fullname: "Volledige naam",
+  th_abbr: "Afkortingen",
+  ref_summary: "Geaccepteerde woorden voor {lang}",
+  ref_range: "<b>Woorden voor een reeks:</b> {words} en een streepje (“-”, “–”, “—”)",
+  ref_list: "<b>Woorden voor een opsomming:</b> {words}",
+  ref_closed: "<b>Gesloten:</b> {words}",
+  ref_ignored: "<b>Genegeerd:</b> {words}",
+  ref_dayforms: "<b>Dagvormen:</b> volledige dagnamen werken ook met “{suffix}” erachter, bijv. {ex1}, {ex2}",
+  ref_none: "geen",
+  ref_none_spell: "geen (schrijf de dagen uit)",
+  ref_allday_examples: "Hele dag: {allday}; elke dag (Mo-Su): {everyday}; weekend (Sa-Su): {weekend}; doordeweeks (Mo-Fr): {weekdays}.",
+  guide_title: "Hoe openingstijden in te voeren",
+  guide_intro: "Schrijf per regel één combinatie van <b>dagen</b> en <b>tijden</b>, met de dagen vóór de tijden:",
+  guide_parts: "Hier zijn <code>Mo-Fr</code> de dagen en <code>08:00-12:00</code> de tijden. De dagen staan altijd vóór de tijden; een dubbele punt of een streepje ertussen mag.",
+  guide_intervals: "<b>Meerdere tijdvakken</b> op dezelfde dagen worden gescheiden door een komma, “+”, “/”, “&amp;” of het woord voor “en” in de gekozen taal:",
+  guide_closed: "<b>Gesloten dagen</b> gebruiken het woord voor “gesloten” in de gekozen taal, bijvoorbeeld {closedex}.",
+  guide_times_intro: "<b>Tijden</b> kunnen op deze manieren worden geschreven:",
+  guide_time_24: "24-uursnotatie: <code>17:00</code>, <code>17.00</code>",
+  guide_time_ampm: "AM/PM: <code>5 PM</code>, <code>5:30 pm</code>",
+  guide_time_word: "Met een tijdwoord, afhankelijk van de taal: {unitex}. Staat het tijdwoord maar bij één tijd van een tijdvak, dan geldt het voor beide ({sharedex}); de tabel laat zien wanneer dit gebeurde.",
+  guide_unit_none: "niet gebruikt in deze taal",
+  guide_shared_none: "niet van toepassing",
+  guide_allday: "<b>Bijzondere woorden:</b> {alldayex} Een uitdrukking voor de hele dag vervangt de tijden ({alldayline} wordt <code>Sa 00:00-24:00</code>), en <code>24/7</code> op een eigen regel betekent elke dag, 00:00-24:00.",
+  guide_rules: "AM/PM moet achter <i>elke</i> tijd staan, en 24-uurstijden en AM/PM-tijden mogen niet op één regel worden gemengd. Een getal zonder eenheid, zoals <code>17</code>, is niet geldig. Verdachte tijden over middernacht geven een waarschuwing. Als een regel niet verwerkt kan worden, laat de tabel hieronder zien welk deel het probleem was.",
+  guide_days: "Gebruik de dagnamen van de gekozen taal (de volledige lijst staat verderop). Dagen kunnen een reeks zijn, {ex1} of {ex2}, of een opsomming, {ex3}. Scheid de dagen in een opsomming met een komma, “+”, “&amp;” of het woord voor “en” in de gekozen taal. Een schuine streep tussen dagen wordt niet geaccepteerd, omdat die “en” of “tot” kan betekenen.",
+  guide_time_dash: "Tussen de twee tijden van een tijdvak: een streepje (<code>-</code>, <code>–</code>, <code>—</code> of een vergelijkbaar teken) of het woord voor “tot” in de gekozen taal",
+  ref_symbols: "<b>Scheidingstekens:</b> tussen dagen {days}; tussen tijdvakken {times}",
+  btn_copy: "Kopiëren",
+  copied: "Gekopieerd",
+  copy_failed: "Kopiëren is niet gelukt. Selecteer de tekst en kopieer die zelf.",
+  btn_clear: "Wissen",
+  btn_example: "Voorbeeld",
+  validator_loading: "De opening_hours.js-controle wordt geladen…",
+  ref_timerange: "<b>Woorden voor een reeks, alleen tussen tijden:</b> {words}",
+  ref_aliases: "<b>Andere dagnamen:</b> {text}",
+  ref_timealiases: "<b>Andere tijdwoorden:</b> {text}",
+  time_alone: "Een los tijdstip (“{shown}”) heeft geen sluitingstijd. Is het open einde, schrijf dan “{from} {shown}” of “{shown}+”; voeg anders de sluitingstijd toe.",
+  closing_only: "“{word}” met één tijdstip geeft alleen een sluitingstijd. OSM heeft ook de openingstijd nodig: schrijf beide tijden, bijvoorbeeld 09:00 – 18:00.",
+  open_end: "Sluitingstijd onbekend: geschreven als {time}+. Als de sluitingstijd te vinden is, voeg die dan toe.",
+  guide_time_open: "Open einde (geen sluitingstijd): {openex}. Het resultaat wordt geschreven als <code>18:00+</code>, wat betekent dat de sluitingstijd onbekend is.",
+  ref_open: "<b>Open einde:</b> vóór de tijd {start}; na de tijd {end}; of een “+” achter de tijd",
+  ph_found: "Feestdagen gevonden: geschreven als PH. Welke datums meetellen hangt van het land af, controleer dus of dit klopt met de website.",
+  ph_overnight: "Op feestdagen vervangt deze regel alle uren, ook uren die vanaf de avond ervoor na middernacht doorlopen. De OSM-controle kan waarschuwen dat deze regel delen van de vorige regel overschrijft; bij feestdagen is dat te verwachten.",
+  ph_reordered: "Naar het einde van het resultaat verplaatst: een regel voor feestdagen moet na de regels voor weekdagen komen om die te vervangen.",
+  valid_ok: "Geldige OSM-opening_hours (gecontroleerd met opening_hours.js).",
+  ph_hint: "Geen feestdagen in de tekst. Is de plek op feestdagen gesloten, voeg dan een regel “PH: {closed}” toe.",
+  overlap_ph: "Feestdagen staan op meer dan één regel (regels {lines}). De latere regel vervangt de eerdere.",
+  guide_ph: "<b>Feestdagen</b> worden als een dag geschreven, bijvoorbeeld {phex}. In het resultaat staan ze als <code>PH</code>, altijd aan het einde, en vervangen zo de uren van de weekdag op die dagen. Andere soorten, zoals bank-, wettelijke of federale feestdagen, worden niet herkend.",
+  ref_holidays: "<b>Feestdagen:</b> {words}",
+};
+
+
+};
+
+__defs['messages/de.js'] = function(exports, __require){
+// Page texts in language: de. Every id must also exist in en.js (English is the complete fallback).
+exports.default = {
+  _reviewed: false, // set to true once a native speaker has checked this table
+  label_warning: "Warnung:",
+  incomplete: "(unvollständig: rot markierte Zeilen korrigieren)",
+  nothing_to_parse: "Noch nichts zu verarbeiten.",
+  internal_error: "Interner Fehler: {detail}",
+  unknown_word: "Unbekanntes Wort „{word}“.",
+  slash_between_days: "Ein Schrägstrich zwischen Tagen ist unklar, weil er „und“ oder „bis“ bedeuten kann. Schreiben Sie „{a}, {b}“ für beide Tage oder „{a}-{b}“ für einen Bereich.",
+  closed_not_last: "Das Wort „geschlossen“ muss nach den Tagen stehen.",
+  closed_and_allday: "Ein Tag oder ein Bereich von Tagen kann nicht gleichzeitig „geschlossen“ und „ganztägig geöffnet“ sein.",
+  closed_and_times: "Ein Tag oder ein Bereich von Tagen kann nicht gleichzeitig „geschlossen“ sein und Öffnungszeiten haben.",
+  no_times_no_closed: "Keine Öffnungszeiten (wie 17:00 – 01:00) und kein Wort für „geschlossen“ gefunden.",
+  no_weekday: "Kein Wochentag gefunden.",
+  day_after_range: "Nach „{word}“ muss ein Tag folgen, wie in „Montag bis Freitag“. Stattdessen wurden Zeiten gefunden.",
+  days_end: "Die Tage enden unerwartet.",
+  expected_weekday: "Ein Wochentag wurde erwartet, gefunden wurde aber „{found}“.",
+  expected_weekday_sep: "Ein Wochentag wurde erwartet, gefunden wurde aber ein Trennzeichen.",
+  separator_between_days: "Zwischen den Tagen wurde ein Trennzeichen erwartet. Schreiben Sie jede Kombination aus Tagen und Zeiten in eine eigene Zeile.",
+  separator_dangling: "Nach einem Trennzeichen (Komma oder „und“) muss ein weiterer Tag folgen. Stattdessen wurden Zeiten gefunden.",
+  time_unclear: "„{shown}“ ist unklar: Schreiben Sie Minuten (17:00) oder AM/PM (5 PM). Eine bloße Zahl wird nicht erraten.",
+  time_unclear_unit: "„{shown}“ ist unklar: Schreiben Sie Minuten (17:00), AM/PM (5 PM) oder „{unit}“ (17 {unit}). Eine bloße Zahl wird nicht erraten.",
+  time_minutes: "„{shown}“ hat ungültige Minuten.",
+  time_ampm_hour: "„{shown}“ kombiniert AM/PM mit der Stunde {hour}. Mit AM/PM muss die Stunde 1–12 sein.",
+  time_24h_invalid: "„{shown}“ ist keine gültige 24-Stunden-Zeit.",
+  time_mixed: "Diese Zeile mischt AM/PM und 24-Stunden-Zeiten. Schreiben Sie AM/PM hinter jede Zeit (5:00 PM – 1:00 AM) oder verwenden Sie nur 24-Stunden-Zeiten. Eine gemeinsame Angabe wie „5–10 PM“ wird nicht erraten.",
+  time_unreadable: "„{text}“ konnte nicht als Zeitspanne gelesen werden. Erwartet wird z. B. {example}.",
+  text_after_times: "Unerwarteter Text „{text}“ nach den Öffnungszeiten. Schreiben Sie jede Kombination aus Tagen und Zeiten in eine eigene Zeile.",
+  dash_separator: "Der Strich nach den Tagen wurde als Trennzeichen zwischen Tagen und Zeiten gelesen.",
+  unit_shared: "Angenommen, das Zeitwort gilt für beide Zeiten: gelesen als „{a} – {b}“.",
+  overnight_suspicious: "„{start} – {end}“ geht über Mitternacht und endet am nächsten Tag um {end}. Falls die Endzeit nachmittags gemeint war, schreiben Sie sie mit PM oder im 24-Stunden-Format.",
+  single_letter: "Einbuchstabige Tagesnamen wurden gelesen als: {pairs}.",
+  allday_read: "„{phrase}“ wurde als ganztägig geöffnet gelesen (00:00-24:00).",
+  off_left_out: "Aus dem Ergebnis weggelassen: Dieser Tag ist geschlossen, außer den Stunden, die von der Regel darüber über Mitternacht hinauslaufen. „off“ würde diese Stunden fälschlich schließen.",
+  overlap: {
+    one: "{days} steht in mehr als einer Zeile (Zeilen {lines}). Die spätere Zeile ersetzt die frühere für diesen Tag.",
+    other: "{days} stehen in mehr als einer Zeile (Zeilen {lines}). Die spätere Zeile ersetzt die frühere für diese Tage.",
+  },
+  ph_note_overnight: "Einige Öffnungszeiten gehen über Mitternacht, daher ist „PH off“ auf die Öffnungszeiten beschränkt. Ein einfaches „PH off“ würde auch die Morgenstunden schließen, die zur Nacht davor gehören. Die OSM-Prüfung kann trotzdem warnen, dass diese Regel Teile der vorherigen Regel überschreibt. Das ist hier zu erwarten: Würde man die Zeitbegrenzung entfernen, um die Warnung zu vermeiden, wären diese Morgenstunden geschlossen.",
+  validator_not_loaded: "Die opening_hours.js-Prüfung konnte nicht geladen werden (möglicherweise blockiert, oder Sie sind offline), daher wurde das Ergebnis nicht geprüft.",
+  validator_warnings: "Warnungen von opening_hours.js:",
+  validator_rejected: "opening_hours.js hat das Ergebnis abgelehnt: {error}",
+  translation_notice: "Diese Übersetzung wurde noch nicht von Muttersprachlern geprüft. Einige Meldungen können unnatürlich oder falsch sein.",
+  title: "Öffnungszeiten für OSM",
+  lead: "Fügen Sie von einer Website kopierte Öffnungszeiten ein, eine Kombination aus Tagen und Zeiten pro Zeile, wählen Sie die Sprache, in der sie geschrieben sind, und erhalten Sie einen OpenStreetMap-Wert für <code>opening_hours</code>.",
+  label_page_language: "Seitensprache",
+  label_hours_language: "Sprache der Öffnungszeiten",
+  label_hours_input: "Öffnungszeiten (eine Kombination aus Tagen und Zeiten pro Zeile)",
+  btn_check: "Im OSM-Validator prüfen ↗",
+  th_line: "Zeile",
+  th_result: "Ergebnis",
+  th_fullname: "Voller Name",
+  th_abbr: "Abkürzungen",
+  ref_summary: "Akzeptierte Wörter für {lang}",
+  ref_range: "<b>Wörter für Bereiche:</b> {words} und ein Strich („-“, „–“, „—“)",
+  ref_list: "<b>Wörter für Aufzählungen:</b> {words}",
+  ref_closed: "<b>Geschlossen:</b> {words}",
+  ref_ignored: "<b>Ignoriert:</b> {words}",
+  ref_dayforms: "<b>Tagesformen:</b> Volle Tagesnamen funktionieren auch mit angehängtem „{suffix}“, z. B. {ex1}, {ex2}",
+  ref_none: "keine",
+  ref_none_spell: "keine (Tage ausschreiben)",
+  ref_allday_examples: "Ganztägig: {allday}; jeden Tag (Mo-Su): {everyday}; Wochenende (Sa-Su): {weekend}; Mo–Fr: {weekdays}.",
+  guide_title: "So schreiben Sie die Öffnungszeiten",
+  guide_intro: "Schreiben Sie pro Zeile eine Kombination aus <b>Tagen</b> und <b>Zeiten</b>, mit den Tagen vor den Zeiten:",
+  guide_parts: "Hier sind <code>Mo-Fr</code> die Tage und <code>08:00-12:00</code> die Zeiten. Die Tage stehen immer vor den Zeiten; ein Doppelpunkt oder ein Strich dazwischen ist in Ordnung.",
+  guide_intervals: "<b>Mehrere Zeitspannen</b> an denselben Tagen werden durch ein Komma, „+“, „/“, „&amp;“ oder das Wort für „und“ in der gewählten Sprache getrennt:",
+  guide_closed: "<b>Geschlossene Tage</b> verwenden das Wort für „geschlossen“ der gewählten Sprache, zum Beispiel {closedex}.",
+  guide_times_intro: "<b>Zeiten</b> können so geschrieben werden:",
+  guide_time_24: "24-Stunden-Format: <code>17:00</code>, <code>17.00</code>",
+  guide_time_ampm: "AM/PM: <code>5 PM</code>, <code>5:30 pm</code>",
+  guide_time_word: "Mit einem Zeitwort, je nach Sprache: {unitex}. Steht das Zeitwort nur bei einer Zeit einer Zeitspanne, gilt es für beide ({sharedex}); die Tabelle zeigt, wann das passiert ist.",
+  guide_unit_none: "in dieser Sprache nicht verwendet",
+  guide_shared_none: "hier nicht anwendbar",
+  guide_allday: "<b>Besondere Wörter:</b> {alldayex} Ein Ausdruck für ganztägig ersetzt die Zeiten ({alldayline} wird zu <code>Sa 00:00-24:00</code>), und <code>24/7</code> allein in einer Zeile bedeutet jeden Tag, 00:00-24:00.",
+  guide_rules: "AM/PM muss hinter <i>jeder</i> Zeit stehen, und 24-Stunden- und AM/PM-Zeiten dürfen in einer Zeile nicht gemischt werden. Eine bloße Zahl wie <code>17</code> wird nie erraten. Verdächtige Zeiten über Mitternacht erzeugen eine Warnung. Wenn eine Zeile nicht verarbeitet werden kann, zeigt die Tabelle unten, welcher Teil das Problem war.",
+  guide_days: "Verwenden Sie die Wochentagsnamen der gewählten Sprache (die vollständige Liste steht weiter unten). Tage können ein Bereich sein, {ex1} oder {ex2}, oder eine Aufzählung, {ex3}. Trennen Sie die Tage in einer Aufzählung durch ein Komma, „+“, „&amp;“ oder das Wort für „und“ in der gewählten Sprache. Ein Schrägstrich zwischen Tagen wird nicht akzeptiert, weil er „und“ oder „bis“ bedeuten kann.",
+  guide_time_dash: "Zwischen den zwei Zeiten einer Zeitspanne: ein Strich (<code>-</code>, <code>–</code>, <code>—</code> oder ein ähnliches Zeichen) oder das Wort für „bis“ in der gewählten Sprache",
+  ref_symbols: "<b>Trennzeichen:</b> zwischen Tagen {days}; zwischen Zeitspannen {times}",
+  btn_copy: "Kopieren",
+  copied: "Kopiert",
+  copy_failed: "Kopieren war nicht möglich. Markieren Sie den Text und kopieren Sie ihn selbst.",
+  btn_clear: "Leeren",
+  btn_example: "Beispiel",
+  validator_loading: "Die opening_hours.js-Prüfung wird geladen …",
+  ref_timerange: "<b>Wörter für Bereiche, nur zwischen Zeiten:</b> {words}",
+  ref_aliases: "<b>Weitere Tagesnamen:</b> {text}",
+  ref_timealiases: "<b>Weitere Zeitwörter:</b> {text}",
+  time_alone: "Eine einzelne Zeit („{shown}“) hat keine Schlusszeit. Ist das Ende offen, schreiben Sie „{from} {shown}“ oder „{shown}+“; andernfalls ergänzen Sie die Schlusszeit.",
+  closing_only: "„{word}“ mit nur einer Zeit ergibt nur eine Schlusszeit. OSM braucht auch die Öffnungszeit: Schreiben Sie beide Zeiten, zum Beispiel 09:00 – 18:00.",
+  open_end: "Schlusszeit unbekannt: als {time}+ geschrieben. Wenn sich die Schlusszeit herausfinden lässt, ergänzen Sie sie.",
+  guide_time_open: "Offenes Ende (keine Schlusszeit): {openex}. Das Ergebnis wird als <code>18:00+</code> geschrieben, die Schlusszeit ist also unbekannt.",
+  ref_open: "<b>Offenes Ende:</b> vor der Zeit {start}; nach der Zeit {end}; oder ein „+“ hinter der Zeit",
+  ph_found: "Feiertage gefunden: als PH geschrieben. Welche Tage zählen, hängt vom Land ab; prüfen Sie daher, ob das zur Website passt.",
+  ph_overnight: "An Feiertagen ersetzt diese Regel alle Zeiten, auch Zeiten, die vom Vorabend über Mitternacht hinausgehen. Die OSM-Prüfung kann warnen, dass diese Regel Teile der vorherigen Regel überschreibt; bei Feiertagen ist das zu erwarten.",
+  ph_reordered: "Ans Ende des Ergebnisses verschoben: Eine Feiertagsregel muss nach den Wochentagsregeln stehen, um sie zu ersetzen.",
+  valid_ok: "Gültiges OSM-opening_hours (mit opening_hours.js geprüft).",
+  ph_hint: "Keine Feiertage im Text. Ist der Ort an Feiertagen geschlossen, fügen Sie eine Zeile „PH: {closed}“ hinzu.",
+  overlap_ph: "Feiertage stehen in mehr als einer Zeile (Zeilen {lines}). Die spätere Zeile ersetzt die frühere.",
+  guide_ph: "<b>Feiertage</b> werden wie ein Tag geschrieben, zum Beispiel {phex}. Im Ergebnis stehen sie als <code>PH</code> immer ganz am Ende und ersetzen so an diesen Tagen die Zeiten des Wochentags. Andere Arten wie Bank-, gesetzliche oder bundesweite Feiertage werden nicht erkannt.",
+  ref_holidays: "<b>Feiertage:</b> {words}",
+};
+
+
+};
+
+__defs['messages/es.js'] = function(exports, __require){
+// Page texts in language: es. Every id must also exist in en.js (English is the complete fallback).
+exports.default = {
+  _reviewed: false, // set to true once a native speaker has checked this table
+  label_warning: "Advertencia:",
+  incomplete: "(incompleto: corrige las líneas marcadas en rojo)",
+  nothing_to_parse: "Todavía no hay nada que procesar.",
+  internal_error: "Error interno: {detail}",
+  unknown_word: "Palabra desconocida “{word}”.",
+  slash_between_days: "Una barra entre días no es clara, porque puede significar “y” o “a”. Escribe “{a}, {b}” para ambos días o “{a}-{b}” para un intervalo.",
+  closed_not_last: "La palabra “cerrado” debe ir después de los días.",
+  closed_and_allday: "Un día o un intervalo de días no puede estar “cerrado” y “abierto todo el día” a la vez.",
+  closed_and_times: "Un día o un intervalo de días no puede estar “cerrado” y tener horario a la vez.",
+  no_times_no_closed: "No se encontró horario (como 17:00 – 01:00) ni la palabra “cerrado”.",
+  no_weekday: "No se encontró ningún día de la semana.",
+  day_after_range: "Después de “{word}” debe ir un día, como en “lunes a viernes”. En su lugar se encontraron horas.",
+  days_end: "Los días terminan de forma inesperada.",
+  expected_weekday: "Se esperaba un día de la semana, pero se encontró “{found}”.",
+  expected_weekday_sep: "Se esperaba un día de la semana, pero se encontró un separador.",
+  separator_between_days: "Se esperaba un separador entre los días. Pon cada combinación de días y horas en su propia línea.",
+  separator_dangling: "Después de un separador (coma o “y”) debe ir otro día. En su lugar se encontraron horas.",
+  time_unclear: "“{shown}” no es claro: escribe los minutos (17:00) o AM/PM (5 PM). Un número suelto no se adivina.",
+  time_unclear_unit: "“{shown}” no es claro: escribe los minutos (17:00), AM/PM (5 PM) o “{unit}” (17 {unit}). Un número suelto no se adivina.",
+  time_minutes: "“{shown}” tiene minutos no válidos.",
+  time_ampm_hour: "“{shown}” combina AM/PM con la hora {hour}. Con AM/PM la hora debe estar entre 1 y 12.",
+  time_24h_invalid: "“{shown}” no es una hora válida en formato de 24 horas.",
+  time_mixed: "Esta línea mezcla AM/PM y horas de 24 horas. Escribe AM/PM después de cada hora (5:00 PM – 1:00 AM) o usa solo horas de 24 horas. Un marcador compartido como “5–10 PM” no se adivina.",
+  time_unreadable: "No se pudo leer “{text}” como un intervalo de horas. Se espera, por ejemplo, {example}.",
+  text_after_times: "Texto inesperado “{text}” después del horario. Pon cada combinación de días y horas en su propia línea.",
+  dash_separator: "El guion después de los días se ha leído como separador entre los días y las horas.",
+  unit_shared: "Se supuso que la palabra de la hora vale para ambas horas: leído como “{a} – {b}”.",
+  overnight_suspicious: "“{start} – {end}” pasa de medianoche y termina a las {end} del día siguiente. Si la hora final era de la tarde, escríbela con PM o en formato de 24 horas.",
+  single_letter: "Los nombres de día de una letra se han leído como: {pairs}.",
+  allday_read: "“{phrase}” se ha leído como abierto todo el día (00:00-24:00).",
+  off_left_out: "Omitido del resultado: este día está cerrado salvo las horas que pasan de medianoche desde la regla anterior, así que “off” cerraría esas horas por error.",
+  overlap: {
+    one: "{days} aparece en más de una línea (líneas {lines}). La línea posterior sustituye a la anterior para ese día.",
+    other: "{days} aparecen en más de una línea (líneas {lines}). La línea posterior sustituye a la anterior para esos días.",
+  },
+  ph_note_overnight: "Algunos horarios pasan de medianoche, por eso “PH off” se limita a los horarios de apertura. Un “PH off” simple también cerraría las horas de la mañana que pertenecen a la noche anterior. La comprobación de OSM puede avisar igualmente de que esta regla sobrescribe partes de la regla anterior. Aquí es lo esperado: quitar el límite horario para evitar el aviso cerraría esas horas de la mañana.",
+  validator_not_loaded: "No se pudo cargar la comprobación de opening_hours.js (puede estar bloqueada, o no hay conexión), así que el resultado no se ha comprobado.",
+  validator_warnings: "Advertencias de opening_hours.js:",
+  validator_rejected: "opening_hours.js ha rechazado el resultado: {error}",
+  translation_notice: "Esta traducción aún no ha sido revisada por un hablante nativo. Algunos mensajes pueden sonar poco naturales o ser incorrectos.",
+  title: "Horarios de apertura a OSM",
+  lead: "Pega horarios de apertura copiados de un sitio web, una combinación de días y horas por línea, elige el idioma en que están escritos y obtén un valor <code>opening_hours</code> de OpenStreetMap.",
+  label_page_language: "Idioma de la página",
+  label_hours_language: "Idioma del horario",
+  label_hours_input: "Horario (una combinación de días y horas por línea)",
+  btn_check: "Comprobar en el validador de OSM ↗",
+  th_line: "Línea",
+  th_result: "Resultado",
+  th_fullname: "Nombre completo",
+  th_abbr: "Abreviaturas",
+  ref_summary: "Palabras aceptadas para {lang}",
+  ref_range: "<b>Palabras de intervalo:</b> {words} y un guion (“-”, “–”, “—”)",
+  ref_list: "<b>Palabras de enumeración:</b> {words}",
+  ref_closed: "<b>Cerrado:</b> {words}",
+  ref_ignored: "<b>Ignoradas:</b> {words}",
+  ref_dayforms: "<b>Formas de los días:</b> los nombres completos también funcionan con “{suffix}” añadido, p. ej. {ex1}, {ex2}",
+  ref_none: "ninguna",
+  ref_none_spell: "ninguna (escribe los días)",
+  ref_allday_examples: "Todo el día: {allday}; todos los días (Mo-Su): {everyday}; fin de semana (Sa-Su): {weekend}; entre semana (Mo-Fr): {weekdays}.",
+  guide_title: "Cómo escribir el horario",
+  guide_intro: "Escribe en cada línea una combinación de <b>días</b> y <b>horas</b>, con los días antes que las horas:",
+  guide_parts: "Aquí <code>Mo-Fr</code> son los días y <code>08:00-12:00</code> son las horas. Los días van siempre antes que las horas; entre ellos puede haber dos puntos o un guion.",
+  guide_intervals: "<b>Varios intervalos de horas</b> en los mismos días se separan con una coma, “+”, “/”, “&amp;” o la palabra para “y” del idioma elegido:",
+  guide_closed: "<b>Los días cerrados</b> usan la palabra para “cerrado” del idioma elegido, por ejemplo {closedex}.",
+  guide_times_intro: "<b>Las horas</b> se pueden escribir así:",
+  guide_time_24: "Formato de 24 horas: <code>17:00</code>, <code>17.00</code>",
+  guide_time_ampm: "AM/PM: <code>5 PM</code>, <code>5:30 pm</code>",
+  guide_time_word: "Con una palabra de hora, según el idioma: {unitex}. Si solo una hora de un intervalo lleva la palabra de hora, se aplica a ambas ({sharedex}), y la tabla indica cuándo ocurrió.",
+  guide_unit_none: "no se usa en este idioma",
+  guide_shared_none: "no aplicable aquí",
+  guide_allday: "<b>Palabras especiales:</b> {alldayex} Una expresión de todo el día sustituye a las horas ({alldayline} pasa a ser <code>Sa 00:00-24:00</code>), y <code>24/7</code> solo en una línea significa todos los días, 00:00-24:00.",
+  guide_rules: "AM/PM debe ir después de <i>cada</i> hora, y las horas de 24 horas y las de AM/PM no se pueden mezclar en una línea. Un número suelto como <code>17</code> nunca se adivina. Las horas nocturnas sospechosas generan una advertencia. Si una línea no se puede procesar, la tabla de abajo indica qué parte fue el problema.",
+  guide_days: "Usa los nombres de los días del idioma elegido (la lista completa está más abajo). Los días pueden ser un intervalo, {ex1} o {ex2}, o una enumeración, {ex3}. En una enumeración, separa los días con una coma, “+”, “&amp;” o la palabra para “y” del idioma elegido. No se acepta una barra entre días, porque puede significar “y” o “a”.",
+  guide_time_dash: "Entre las dos horas de un intervalo: un guion (<code>-</code>, <code>–</code>, <code>—</code> o un carácter parecido) o la palabra para “a” del idioma elegido",
+  ref_symbols: "<b>Separadores:</b> entre días {days}; entre intervalos de horas {times}",
+  btn_copy: "Copiar",
+  copied: "Copiado",
+  copy_failed: "No se pudo copiar. Selecciona el texto y cópialo tú mismo.",
+  btn_clear: "Borrar",
+  btn_example: "Ejemplo",
+  validator_loading: "Cargando la comprobación de opening_hours.js…",
+  ref_timerange: "<b>Palabras de intervalo, solo entre horas:</b> {words}",
+  ref_aliases: "<b>Otros nombres de días:</b> {text}",
+  ref_timealiases: "<b>Otras palabras de hora:</b> {text}",
+  time_alone: "Una hora suelta (“{shown}”) no tiene hora de cierre. Si el cierre es abierto, escribe “{from} {shown}” o “{shown}+”; si no, añade la hora de cierre.",
+  closing_only: "“{word}” seguido de una sola hora da solo la hora de cierre. OSM necesita también la hora de apertura: escribe las dos horas, por ejemplo 09:00 – 18:00.",
+  open_end: "Hora de cierre desconocida: escrito como {time}+. Si se puede averiguar la hora de cierre, añádela.",
+  guide_time_open: "Con cierre abierto (sin hora de cierre): {openex}. El resultado se escribe como <code>18:00+</code>, es decir, la hora de cierre es desconocida.",
+  ref_open: "<b>Cierre abierto:</b> antes de la hora {start}; después de la hora {end}; o un “+” detrás de la hora",
+  ph_found: "Festivos encontrados: escritos como PH. Qué fechas cuentan depende del país, así que comprueba que coincida con la web.",
+  ph_overnight: "En festivos esta regla sustituye todas las horas, también las que pasan de medianoche desde la tarde anterior. La comprobación de OSM puede avisar de que esta regla sobrescribe partes de la regla anterior; en festivos es lo esperado.",
+  ph_reordered: "Movido al final del resultado: una regla de festivos tiene que ir después de las reglas de los días de la semana para sustituirlas.",
+  valid_ok: "opening_hours de OSM válido (comprobado con opening_hours.js).",
+  ph_hint: "No hay festivos en el texto. Si el lugar cierra en festivos, añade una línea “PH: {closed}”.",
+  overlap_ph: "Los festivos aparecen en más de una línea (líneas {lines}). La línea posterior sustituye a la anterior.",
+  guide_ph: "<b>Los festivos</b> se escriben como un día, por ejemplo {phex}. En el resultado aparecen como <code>PH</code>, siempre al final, y sustituyen las horas del día de la semana en esas fechas. Otros tipos, como festivos bancarios, legales o federales, no se reconocen.",
+  ref_holidays: "<b>Festivos:</b> {words}",
+};
+
+
+};
+
+__defs['messages/fr.js'] = function(exports, __require){
+// Page texts in language: fr. Every id must also exist in en.js (English is the complete fallback).
+exports.default = {
+  _reviewed: false, // set to true once a native speaker has checked this table
+  label_warning: "Avertissement :",
+  incomplete: "(incomplet : corrigez les lignes marquées en rouge)",
+  nothing_to_parse: "Rien à analyser pour l’instant.",
+  internal_error: "Erreur interne : {detail}",
+  unknown_word: "Mot inconnu « {word} ».",
+  slash_between_days: "Une barre oblique entre des jours est ambiguë, car elle peut signifier « et » ou « à ». Écrivez « {a}, {b} » pour les deux jours ou « {a}-{b} » pour une plage.",
+  closed_not_last: "Le mot « fermé » doit venir après les jours.",
+  closed_and_allday: "Un jour ou une plage de jours ne peut pas être à la fois « fermé » et « ouvert toute la journée ».",
+  closed_and_times: "Un jour ou une plage de jours ne peut pas être à la fois « fermé » et avoir des horaires.",
+  no_times_no_closed: "Aucun horaire (comme 17:00 – 01:00) et aucun mot pour « fermé » trouvé.",
+  no_weekday: "Aucun jour de la semaine trouvé.",
+  day_after_range: "« {word} » doit être suivi d’un jour, comme dans « lundi au vendredi ». Des horaires ont été trouvés à la place.",
+  days_end: "Les jours se terminent de façon inattendue.",
+  expected_weekday: "Un jour de la semaine était attendu, mais « {found} » a été trouvé.",
+  expected_weekday_sep: "Un jour de la semaine était attendu, mais un séparateur a été trouvé.",
+  separator_between_days: "Un séparateur était attendu entre les jours. Écrivez chaque combinaison de jours et d’horaires sur sa propre ligne.",
+  separator_dangling: "Un séparateur (virgule ou « et ») doit être suivi d’un autre jour. Des horaires ont été trouvés à la place.",
+  time_unclear: "« {shown} » n’est pas clair : écrivez les minutes (17:00) ou AM/PM (5 PM). Un nombre seul n’est pas deviné.",
+  time_unclear_unit: "« {shown} » n’est pas clair : écrivez les minutes (17:00), AM/PM (5 PM) ou « {unit} » (17 {unit}). Un nombre seul n’est pas deviné.",
+  time_minutes: "« {shown} » contient des minutes invalides.",
+  time_ampm_hour: "« {shown} » combine AM/PM avec l’heure {hour}. Avec AM/PM, l’heure doit être comprise entre 1 et 12.",
+  time_24h_invalid: "« {shown} » n’est pas une heure valide au format 24 heures.",
+  time_mixed: "Cette ligne mélange AM/PM et heures au format 24 heures. Écrivez AM/PM après chaque heure (5:00 PM – 1:00 AM) ou utilisez uniquement le format 24 heures. Un marqueur partagé comme « 5–10 PM » n’est pas deviné.",
+  time_unreadable: "« {text} » n’a pas pu être lu comme une plage horaire. Exemples attendus : {example}.",
+  text_after_times: "Texte inattendu « {text} » après les horaires. Écrivez chaque combinaison de jours et d’horaires sur sa propre ligne.",
+  dash_separator: "Le tiret après les jours a été lu comme un séparateur entre les jours et les horaires.",
+  unit_shared: "Hypothèse : le mot d’heure s’applique aux deux heures, lu comme « {a} – {b} ».",
+  overnight_suspicious: "« {start} – {end} » dépasse minuit et se termine le lendemain à {end}. Si l’heure de fin était un horaire de l’après-midi, écrivez-la avec PM ou au format 24 heures.",
+  single_letter: "Les noms de jour d’une seule lettre ont été lus comme : {pairs}.",
+  allday_read: "« {phrase} » a été lu comme ouvert toute la journée (00:00-24:00).",
+  off_left_out: "Omis du résultat : ce jour est fermé, sauf les heures qui passent minuit depuis la règle précédente, car « off » fermerait ces heures à tort.",
+  overlap: {
+    one: "{days} figure sur plusieurs lignes (lignes {lines}). La ligne suivante remplace la précédente pour ce jour.",
+    other: "{days} figurent sur plusieurs lignes (lignes {lines}). La ligne suivante remplace la précédente pour ces jours.",
+  },
+  ph_note_overnight: "Certains horaires dépassent minuit, donc « PH off » est limité aux horaires d’ouverture. Un « PH off » simple fermerait aussi les heures du matin qui appartiennent à la nuit précédente. La vérification OSM peut malgré tout avertir que cette règle écrase des parties de la règle précédente. C’est normal ici : supprimer la limite horaire pour éviter l’avertissement fermerait ces heures du matin.",
+  validator_not_loaded: "La vérification opening_hours.js n’a pas pu être chargée (elle est peut-être bloquée, ou vous êtes hors ligne) ; le résultat n’a donc pas été vérifié.",
+  validator_warnings: "Avertissements d’opening_hours.js :",
+  validator_rejected: "opening_hours.js a rejeté le résultat : {error}",
+  translation_notice: "Cette traduction n’a pas encore été relue par un locuteur natif. Certains messages peuvent sembler peu naturels ou être incorrects.",
+  title: "Horaires d’ouverture vers OSM",
+  lead: "Collez des horaires d’ouverture copiés depuis un site web, une combinaison de jours et d’horaires par ligne, choisissez la langue dans laquelle ils sont écrits et obtenez une valeur OpenStreetMap <code>opening_hours</code>.",
+  label_page_language: "Langue de la page",
+  label_hours_language: "Langue des horaires",
+  label_hours_input: "Horaires (une combinaison de jours et d’horaires par ligne)",
+  btn_check: "Vérifier dans le validateur OSM ↗",
+  th_line: "Ligne",
+  th_result: "Résultat",
+  th_fullname: "Nom complet",
+  th_abbr: "Abréviations",
+  ref_summary: "Mots acceptés pour {lang}",
+  ref_range: "<b>Mots de plage :</b> {words} et un tiret (« - », « – », « — »)",
+  ref_list: "<b>Mots de liste :</b> {words}",
+  ref_closed: "<b>Fermé :</b> {words}",
+  ref_ignored: "<b>Ignorés :</b> {words}",
+  ref_dayforms: "<b>Formes des jours :</b> les noms complets fonctionnent aussi avec « {suffix} » ajouté, p. ex. {ex1}, {ex2}",
+  ref_none: "aucun",
+  ref_none_spell: "aucun (écrivez les jours en toutes lettres)",
+  ref_allday_examples: "Toute la journée : {allday} ; tous les jours (Mo-Su) : {everyday} ; week-end (Sa-Su) : {weekend} ; en semaine (Mo-Fr) : {weekdays}.",
+  guide_title: "Comment écrire les horaires",
+  guide_intro: "Écrivez sur chaque ligne une combinaison de <b>jours</b> et d’<b>horaires</b>, avec les jours avant les horaires :",
+  guide_parts: "Ici, <code>Mo-Fr</code> sont les jours et <code>08:00-12:00</code> sont les horaires. Les jours viennent toujours avant les horaires ; deux-points ou un tiret entre les deux sont acceptés.",
+  guide_intervals: "<b>Plusieurs plages horaires</b> pour les mêmes jours sont séparées par une virgule, « + », « / », « &amp; » ou le mot pour « et » de la langue choisie :",
+  guide_closed: "<b>Les jours fermés</b> utilisent le mot pour « fermé » de la langue choisie, par exemple {closedex}.",
+  guide_times_intro: "<b>Les horaires</b> peuvent s’écrire ainsi :",
+  guide_time_24: "Format 24 heures : <code>17:00</code>, <code>17.00</code>",
+  guide_time_ampm: "AM/PM : <code>5 PM</code>, <code>5:30 pm</code>",
+  guide_time_word: "Avec un mot d’heure, selon la langue : {unitex}. Si un seul horaire d’une plage porte le mot d’heure, il s’applique aux deux ({sharedex}), et le tableau indique quand cela s’est produit.",
+  guide_unit_none: "non utilisé dans cette langue",
+  guide_shared_none: "sans objet ici",
+  guide_allday: "<b>Mots spéciaux :</b> {alldayex} Une expression pour toute la journée remplace les horaires ({alldayline} devient <code>Sa 00:00-24:00</code>), et <code>24/7</code> seul sur une ligne signifie tous les jours, 00:00-24:00.",
+  guide_rules: "AM/PM doit suivre <i>chaque</i> horaire, et les horaires au format 24 heures et ceux en AM/PM ne peuvent pas être mélangés sur une ligne. Un nombre seul comme <code>17</code> n’est jamais deviné. Les horaires de nuit suspects provoquent un avertissement. Si une ligne ne peut pas être analysée, le tableau ci-dessous indique quelle partie posait problème.",
+  guide_days: "Utilisez les noms de jours de la langue choisie (la liste complète se trouve plus bas). Les jours peuvent former une plage, {ex1} ou {ex2}, ou une liste, {ex3}. Dans une liste, séparez les jours par une virgule, « + », « &amp; » ou le mot pour « et » de la langue choisie. Une barre oblique entre des jours n’est pas acceptée, car elle peut signifier « et » ou « à ».",
+  guide_time_dash: "Entre les deux horaires d’une plage : un tiret (<code>-</code>, <code>–</code>, <code>—</code> ou un caractère semblable) ou le mot pour « à » de la langue choisie",
+  ref_symbols: "<b>Séparateurs :</b> entre les jours {days} ; entre les plages horaires {times}",
+  btn_copy: "Copier",
+  copied: "Copié",
+  copy_failed: "La copie a échoué. Sélectionnez le texte et copiez-le vous-même.",
+  btn_clear: "Effacer",
+  btn_example: "Exemple",
+  validator_loading: "Chargement de la vérification opening_hours.js…",
+  ref_timerange: "<b>Mots de plage, seulement entre horaires :</b> {words}",
+  ref_aliases: "<b>Autres noms de jours :</b> {text}",
+  ref_timealiases: "<b>Autres mots d’heure :</b> {text}",
+  time_alone: "Un horaire isolé (« {shown} ») n’a pas d’heure de fermeture. S’il est sans fin précise, écrivez « {from} {shown} » ou « {shown}+ » ; sinon ajoutez l’heure de fermeture.",
+  closing_only: "« {word} » suivi d’un seul horaire ne donne qu’une heure de fermeture. OSM a aussi besoin de l’heure d’ouverture : écrivez les deux horaires, par exemple 09:00 – 18:00.",
+  open_end: "Heure de fermeture inconnue : écrit comme {time}+. Si l’heure de fermeture peut être trouvée, ajoutez-la.",
+  guide_time_open: "Sans heure de fermeture : {openex}. Le résultat s’écrit <code>18:00+</code>, c’est-à-dire que l’heure de fermeture est inconnue.",
+  ref_open: "<b>Sans heure de fermeture :</b> avant l’horaire {start} ; après l’horaire {end} ; ou un « + » après l’horaire",
+  ph_found: "Jours fériés trouvés : écrits comme PH. Les dates concernées dépendent du pays ; vérifiez donc que cela correspond au site.",
+  ph_overnight: "Pendant les jours fériés, cette règle remplace tous les horaires, y compris ceux de la veille au soir qui passent minuit. La vérification OSM peut avertir que cette règle écrase des parties de la règle précédente ; pour les jours fériés, c’est normal.",
+  ph_reordered: "Déplacé à la fin du résultat : une règle de jours fériés doit venir après les règles des jours de la semaine pour les remplacer.",
+  valid_ok: "opening_hours OSM valide (vérifié avec opening_hours.js).",
+  ph_hint: "Aucun jour férié dans le texte. Si le lieu est fermé les jours fériés, ajoutez une ligne « PH: {closed} ».",
+  overlap_ph: "Les jours fériés figurent sur plusieurs lignes (lignes {lines}). La ligne suivante remplace la précédente.",
+  guide_ph: "<b>Les jours fériés</b> s’écrivent comme un jour, par exemple {phex}. Dans le résultat, ils apparaissent comme <code>PH</code>, toujours à la fin, et remplacent ainsi les horaires du jour de la semaine ces jours-là. D’autres types, comme les jours fériés bancaires, légaux ou fédéraux, ne sont pas reconnus.",
+  ref_holidays: "<b>Jours fériés :</b> {words}",
+};
+
+
+};
+
+__defs['messages/pt.js'] = function(exports, __require){
+// Page texts in language: pt (neutral, Brazilian-leaning wording; to be confirmed by a native speaker). Every id must also exist in en.js.
+exports.default = {
+  _reviewed: false, // set to true once a native speaker has checked this table
+  label_warning: "Aviso:",
+  incomplete: "(incompleto: corrija as linhas marcadas em vermelho)",
+  nothing_to_parse: "Ainda não há nada para processar.",
+  internal_error: "Erro interno: {detail}",
+  unknown_word: "Palavra desconhecida “{word}”.",
+  slash_between_days: "Uma barra entre dias não é clara, porque pode significar “e” ou “a”. Escreva “{a}, {b}” para os dois dias ou “{a}-{b}” para um intervalo.",
+  closed_not_last: "A palavra “fechado” tem de vir depois dos dias.",
+  closed_and_allday: "Um dia ou intervalo de dias não pode estar “fechado” e “aberto o dia todo” ao mesmo tempo.",
+  closed_and_times: "Um dia ou intervalo de dias não pode estar “fechado” e ter horário de funcionamento ao mesmo tempo.",
+  no_times_no_closed: "Nenhum horário (como 17:00 – 01:00) e nenhuma palavra “fechado” encontrada.",
+  no_weekday: "Nenhum dia da semana encontrado.",
+  day_after_range: "Depois de “{word}” tem de vir um dia, como em “segunda a sexta”. Foram encontradas horas.",
+  days_end: "Os dias terminam de forma inesperada.",
+  expected_weekday: "Era esperado um dia da semana, mas foi encontrado “{found}”.",
+  expected_weekday_sep: "Era esperado um dia da semana, mas foi encontrado um separador.",
+  separator_between_days: "Era esperado um separador entre os dias. Coloque cada combinação de dias e horas na sua própria linha.",
+  separator_dangling: "Depois de um separador (vírgula ou “e”) tem de vir outro dia. Foram encontradas horas.",
+  time_unclear: "“{shown}” não é claro: escreva os minutos (17:00) ou AM/PM (5 PM). Um número isolado não é adivinhado.",
+  time_unclear_unit: "“{shown}” não é claro: escreva os minutos (17:00), AM/PM (5 PM) ou “{unit}” (17 {unit}). Um número isolado não é adivinhado.",
+  time_minutes: "“{shown}” tem minutos inválidos.",
+  time_ampm_hour: "“{shown}” combina AM/PM com a hora {hour}. Com AM/PM, a hora tem de ser de 1 a 12.",
+  time_24h_invalid: "“{shown}” não é uma hora válida no formato de 24 horas.",
+  time_mixed: "Esta linha mistura AM/PM e horas de 24 horas. Escreva AM/PM depois de cada hora (5:00 PM – 1:00 AM) ou use apenas horas de 24 horas. Um marcador compartilhado como “5–10 PM” não é adivinhado.",
+  time_unreadable: "Não foi possível ler “{text}” como um intervalo de horas. Esperado, por exemplo, {example}.",
+  text_after_times: "Texto inesperado “{text}” depois do horário. Coloque cada combinação de dias e horas na sua própria linha.",
+  dash_separator: "O traço depois dos dias foi lido como separador entre os dias e as horas.",
+  unit_shared: "Assumiu-se que a palavra da hora vale para ambas as horas: lido como “{a} – {b}”.",
+  overnight_suspicious: "“{start} – {end}” passa da meia-noite e termina às {end} do dia seguinte. Se a hora final era da tarde, escreva-a com PM ou no formato de 24 horas.",
+  single_letter: "Nomes de dias de uma letra foram lidos como: {pairs}.",
+  allday_read: "“{phrase}” foi lido como aberto o dia todo (00:00-24:00).",
+  off_left_out: "Omitido do resultado: este dia está fechado, exceto as horas que passam da meia-noite a partir da regra anterior, por isso “off” fecharia essas horas por engano.",
+  overlap: {
+    one: "{days} aparece em mais de uma linha (linhas {lines}). A linha posterior substitui a anterior para esse dia.",
+    other: "{days} aparecem em mais de uma linha (linhas {lines}). A linha posterior substitui a anterior para esses dias.",
+  },
+  ph_note_overnight: "Alguns horários passam da meia-noite, por isso “PH off” fica limitado ao horário de funcionamento. Um “PH off” simples fecharia também as horas da manhã que pertencem à noite anterior. A verificação do OSM pode avisar mesmo assim que esta regra sobrescreve partes da regra anterior. Isso é esperado aqui: remover o limite de horas para evitar o aviso fecharia essas horas da manhã.",
+  validator_not_loaded: "Não foi possível carregar a verificação opening_hours.js (pode estar bloqueada, ou você pode estar sem conexão), por isso o resultado não foi verificado.",
+  validator_warnings: "Avisos do opening_hours.js:",
+  validator_rejected: "O opening_hours.js rejeitou o resultado: {error}",
+  translation_notice: "Esta tradução ainda não foi verificada por um falante nativo. Algumas mensagens podem soar pouco naturais ou estar incorretas.",
+  title: "Horários de funcionamento para OSM",
+  lead: "Cole horários de funcionamento copiados de um site, uma combinação de dias e horas por linha, escolha o idioma em que estão escritos e obtenha um valor <code>opening_hours</code> do OpenStreetMap.",
+  label_page_language: "Idioma da página",
+  label_hours_language: "Idioma do horário",
+  label_hours_input: "Horário (uma combinação de dias e horas por linha)",
+  btn_check: "Verificar no validador do OSM ↗",
+  th_line: "Linha",
+  th_result: "Resultado",
+  th_fullname: "Nome completo",
+  th_abbr: "Abreviaturas",
+  ref_summary: "Palavras aceitas para {lang}",
+  ref_range: "<b>Palavras de intervalo:</b> {words} e um traço (“-”, “–”, “—”)",
+  ref_list: "<b>Palavras de enumeração:</b> {words}",
+  ref_closed: "<b>Fechado:</b> {words}",
+  ref_ignored: "<b>Ignoradas:</b> {words}",
+  ref_dayforms: "<b>Formas dos dias:</b> os nomes completos também funcionam com “{suffix}” no fim, p. ex. {ex1}, {ex2}",
+  ref_none: "nenhuma",
+  ref_none_spell: "nenhuma (escreva os dias)",
+  ref_allday_examples: "O dia todo: {allday}; todos os dias (Mo-Su): {everyday}; fim de semana (Sa-Su): {weekend}; segunda a sexta (Mo-Fr): {weekdays}.",
+  ref_symbols: "<b>Separadores:</b> entre dias {days}; entre intervalos de horas {times}",
+  guide_title: "Como escrever o horário",
+  guide_intro: "Escreva em cada linha uma combinação de <b>dias</b> e <b>horas</b>, com os dias antes das horas:",
+  guide_parts: "Aqui <code>Mo-Fr</code> são os dias e <code>08:00-12:00</code> são as horas. Os dias vêm sempre antes das horas; entre eles pode haver dois pontos ou um traço.",
+  guide_days: "Use os nomes dos dias do idioma escolhido (a lista completa está mais abaixo). Os dias podem ser um intervalo, {ex1} ou {ex2}, ou uma enumeração, {ex3}. Em uma enumeração, separe os dias com uma vírgula, “+”, “&amp;” ou a palavra para “e” do idioma escolhido. Uma barra entre dias não é aceita, porque pode significar “e” ou “a”.",
+  guide_intervals: "<b>Vários intervalos de horas</b> nos mesmos dias são separados por uma vírgula, “+”, “/”, “&amp;” ou a palavra para “e” do idioma escolhido:",
+  guide_closed: "<b>Os dias fechados</b> usam a palavra para “fechado” do idioma escolhido, por exemplo {closedex}.",
+  guide_times_intro: "<b>As horas</b> podem ser escritas assim:",
+  guide_time_24: "Formato de 24 horas: <code>17:00</code>, <code>17.00</code>",
+  guide_time_ampm: "AM/PM: <code>5 PM</code>, <code>5:30 pm</code>",
+  guide_time_word: "Com uma palavra de hora, conforme o idioma: {unitex}. Se só uma hora de um intervalo tiver a palavra de hora, ela vale para ambas ({sharedex}), e a tabela indica quando isso aconteceu.",
+  guide_time_dash: "Entre as duas horas de um intervalo: um traço (<code>-</code>, <code>–</code>, <code>—</code> ou um caractere semelhante) ou a palavra para “a” do idioma escolhido",
+  guide_unit_none: "não é usada neste idioma",
+  guide_shared_none: "não aplicável aqui",
+  guide_allday: "<b>Palavras especiais:</b> {alldayex} Uma expressão para o dia todo substitui as horas ({alldayline} passa a ser <code>Sa 00:00-24:00</code>), e <code>24/7</code> sozinho em uma linha significa todos os dias, 00:00-24:00.",
+  guide_rules: "AM/PM tem de vir depois de <i>cada</i> hora, e horas de 24 horas e de AM/PM não podem ser misturadas em uma linha. Um número isolado como <code>17</code> nunca é adivinhado. Horas noturnas suspeitas geram um aviso. Se uma linha não puder ser processada, a tabela abaixo mostra qual parte foi o problema.",
+  btn_copy: "Copiar",
+  copied: "Copiado",
+  copy_failed: "Não foi possível copiar. Selecione o texto e copie-o manualmente.",
+  btn_clear: "Limpar",
+  btn_example: "Exemplo",
+  validator_loading: "Carregando a verificação opening_hours.js…",
+  ref_timerange: "<b>Palavras de intervalo, só entre horas:</b> {words}",
+  ref_aliases: "<b>Outros nomes de dias:</b> {text}",
+  ref_timealiases: "<b>Outras palavras de hora:</b> {text}",
+  time_alone: "Uma hora isolada (“{shown}”) não tem hora de fechamento. Se o horário é aberto, escreva “{from} {shown}” ou “{shown}+”; caso contrário, acrescente a hora de fechamento.",
+  closing_only: "“{word}” seguido de uma única hora dá apenas a hora de fechamento. O OSM precisa também da hora de abertura: escreva as duas horas, por exemplo 09:00 – 18:00.",
+  open_end: "Hora de fechamento desconhecida: escrito como {time}+. Se for possível descobrir a hora de fechamento, acrescente-a.",
+  guide_time_open: "Com fechamento em aberto (sem hora de fechamento): {openex}. O resultado é escrito como <code>18:00+</code>, ou seja, a hora de fechamento é desconhecida.",
+  ref_open: "<b>Fechamento em aberto:</b> antes da hora {start}; depois da hora {end}; ou um “+” depois da hora",
+  ph_found: "Feriados encontrados: escritos como PH. Quais datas contam depende do país, então confira se isso corresponde ao site.",
+  ph_overnight: "Nos feriados, esta regra substitui todas as horas, inclusive as que passam da meia-noite desde a noite anterior. A verificação do OSM pode avisar que esta regra sobrescreve partes da regra anterior; para feriados isso é esperado.",
+  ph_reordered: "Movido para o fim do resultado: uma regra de feriados precisa vir depois das regras dos dias da semana para substituí-las.",
+  valid_ok: "opening_hours do OSM válido (verificado com opening_hours.js).",
+  ph_hint: "Não há feriados no texto. Se o local fecha nos feriados, acrescente uma linha “PH: {closed}”.",
+  overlap_ph: "Os feriados aparecem em mais de uma linha (linhas {lines}). A linha posterior substitui a anterior.",
+  guide_ph: "<b>Os feriados</b> são escritos como um dia, por exemplo {phex}. No resultado aparecem como <code>PH</code>, sempre no fim, e substituem as horas do dia da semana nessas datas. Outros tipos, como feriados bancários, legais ou federais, não são reconhecidos.",
+  ref_holidays: "<b>Feriados:</b> {words}",
+};
+
+
+};
+
+__defs['messages/index.js'] = function(exports, __require){
+// ---------- Page text ----------
+// Every message has an id and lives in STRINGS. English is the complete table and the fallback for any missing string.
+// {name} = placeholder. An object value picks a plural form (Intl.PluralRules) and must contain "other".
+// A list param (array) is joined with "and"; {unit:[...]} is joined like a plain list ("a, b, c").
+// Per language table (optional): _listLocale (locale for list joining), _dir:'rtl' (wraps values in bidi isolates).
+const en = __require('messages/en.js').default;
+const nl = __require('messages/nl.js').default;
+const de = __require('messages/de.js').default;
+const es = __require('messages/es.js').default;
+const fr = __require('messages/fr.js').default;
+const pt = __require('messages/pt.js').default;
+
+const STRINGS = { en, nl, de, es, fr, pt };
+
+// The language used when t() is called without one. The web page sets it from the page-language dropdown.
+let pageLang = 'en';
+const getMessageLanguage = () => pageLang;
+function setMessageLanguage(code){ pageLang = code; }
+
+class MsgError extends Error { constructor(id, params){ super(id); this.id = id; this.params = params || {}; } }
+const fail = (id, params) => { throw new MsgError(id, params); };
+
+function t(id, params = {}, lang = pageLang){
+  const tl = STRINGS[lang] && STRINGS[lang][id] !== undefined ? lang : 'en', tbl = STRINGS[tl];
+  let v = tbl[id];
+  if (v === undefined) return '['+id+']'; // visible, and caught by the tests
+  if (typeof v === 'object') v = v[new Intl.PluralRules(tl).select(params.n)] || v.other;
+  const loc = tbl._listLocale || tl, iso = s => tbl._dir === 'rtl' ? '\u2068'+s+'\u2069' : s;
+  return v.replace(/\{(\w+)\}/g, (m, k) => {
+    const x = params[k];
+    if (x === undefined) return m;
+    if (Array.isArray(x)) return iso(new Intl.ListFormat(loc, {type:'conjunction'}).format(x.map(String)));
+    if (x && x.unit) return iso(new Intl.ListFormat(loc, {type:'unit'}).format(x.unit));
+    return iso(String(x));
+  });
+}
+
+exports.STRINGS = STRINGS;
+exports.getMessageLanguage = getMessageLanguage;
+exports.setMessageLanguage = setMessageLanguage;
+exports.MsgError = MsgError;
+exports.fail = fail;
+exports.t = t;
+};
+
+__defs['parser/text.js'] = function(exports, __require){
+// Small text helpers
+// NFKC (fullwidth forms), lowercase, strip accents and dots (but keep dots inside numbers), map digits
+const norm = (s, digits) => {
+  s = s.normalize('NFKC').toLowerCase();
+  // other dash-like characters seen on websites: hyphen / non-breaking hyphen -> '-', figure dash / horizontal bar (U+2015) / minus sign -> en dash
+  s = s.replace(/[\u2010\u2011]/g, '-').replace(/[\u2012\u2015\u2212]/g, '–');
+  if (digits) s = s.replace(/./gu, c => { const k = digits.indexOf(c); return k < 0 ? c : String(k); });
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'")
+    .replace(/(?<!\d)\.|\.(?!\d)/g,'').replace(/\s+/g,' ').trim();
+};
+const esc = s => s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+const longest = a => [...a].sort((x,y)=>y.length-x.length);
+const pad = n => String(n).padStart(2,'0');
+
+exports.norm = norm;
+exports.esc = esc;
+exports.longest = longest;
+exports.pad = pad;
+};
+
+__defs['parser/language.js'] = function(exports, __require){
+const { LANGS } = __require('languages/index.js');
+const { norm, longest, esc } = __require('parser/text.js');
+
+const OSM_DAYS = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+
+// Words for noon and midnight (settings `noon` and `midnight`) become rewrite rules.
+// Midnight right after a range word or dash is the END of the day (24:00); anywhere else it is the start (00:00).
+function namedTimeRules(L, n){
+  const rules = [], words = a => longest(a.map(n)).map(esc).join('|');
+  if (L.noon) rules.push([new RegExp('(?<!\\p{L})(?:'+words(L.noon)+')(?!\\p{L})', 'gu'), '12:00\u2060']);
+  if (L.midnight){
+    const mn = words(L.midnight), rg = words([...L.range, ...(L.timeRange || [])]), fl = words(L.filler || []) || '(?!)';
+    rules.push([new RegExp('((?:(?<!\\p{L})(?:'+rg+')|[-–—])\\s*(?:(?:'+fl+')(?!\\p{L})\\s*)*)(?:'+mn+')(?!\\p{L})', 'gu'), (m, before) => before + '24:00\u2060']);
+    rules.push([new RegExp('(?<!\\p{L})(?:'+mn+')(?!\\p{L})', 'gu'), '00:00\u2060']);
+  }
+  return rules;
+}
+
+function buildLang(code){
+  const L = LANGS[code], n = s => norm(s, L.digits), vocab = [], info = [];
+  const add = (words, t, extra={}) => words.forEach(w => vocab.push({w:n(w), t, ...extra}));
+  OSM_DAYS.forEach((osm,i)=>{
+    const d = new Date(2024,0,1+i); // 2024-01-01 is a Monday
+    const long = new Intl.DateTimeFormat(code,{weekday:'long'}).format(d);
+    const short = new Intl.DateTimeFormat(code,{weekday:'short'}).format(d);
+    const abbr = new Set([short, ...L.extra[i]].map(x=>x.replace(/\./g,'').trim()));
+    abbr.delete(long);
+    info.push({osm, long, abbr:[...abbr]});
+    add([long, ...abbr], 'day', {d:i});
+    add((L.daysuffix||[]).map(s => long+s), 'day', {d:i}); // montags, maandags, Mondays
+  });
+  add(L.range, 'range'); add(['-','–','—'], 'range', {sym:true});
+  add(L.list, 'list'); add(L.closed, 'closed'); add(L.filler||[], 'filler'); add(L.openStart||[], 'openstart'); add(L.holidays||[], 'ph');
+  add(L.everyday||[], 'span', {a:0,b:6}); add(L.weekend||[], 'span', {a:5,b:6}); add(L.weekdays||[], 'span', {a:0,b:4});
+  const am = ['am', ...(L.am||[])].map(n), pm = ['pm', ...(L.pm||[])].map(n);
+  return {L, n, info, vocab: vocab.sort((a,b)=>b.w.length-a.w.length),
+    range: longest(L.range.map(n)), timeRange: longest((L.timeRange||[]).map(n)), openStart: longest((L.openStart||[]).map(n)), minWords: longest((L.minWords||[]).map(n)), openEnd: longest((L.openEnd||[]).map(n)), openStartWord: (L.openStart||[])[0] || '', until: new Set((L.until||[]).map(n)), rewrite: [...namedTimeRules(L, n), ...(L.rewrite || [])], list: longest(L.list.map(n)), unit: (L.unit||[]).map(n),
+    trail: (L.trail||[]).map(n), filler: (L.filler||[]).map(n), allday: longest([...(L.allday||[]), '24/7'].map(n)), alldayLabel: new Map([...(L.allday||[]).map(w => [n(w), w]), ['24/7','24/7']]), pm: new Set(pm), apAlt: longest([...am,...pm]).map(esc).join('|')};
+}
+
+
+exports.OSM_DAYS = OSM_DAYS;
+exports.buildLang = buildLang;
+};
+
+__defs['parser/days.js'] = function(exports, __require){
+const { fail } = __require('messages/index.js');
+const { OSM_DAYS } = __require('parser/language.js');
+
+// Separators between the days of a rule. A slash is NOT one of them: "Ma/Vr" can mean "and" or "to".
+const DAY_SEPARATORS = [',', '&', ';', '+'];
+
+// Day part: scan by longest vocabulary match (no splitting on spaces, so it also works for hyphenated or unspaced words)
+function scanDays(str, ctx){
+  const spaced = ctx.L.spaced !== false, letter = c => c !== undefined && /\p{L}/u.test(c), toks = [];
+  let i = 0;
+  while (i < str.length){
+    const ch = str[i];
+    if (/[\s:]/.test(ch)){ i++; continue; }
+    if (DAY_SEPARATORS.includes(ch)){ toks.push({t:'list', sym:true, ch}); i++; continue; }
+    if (ch === '/' && toks.length && toks[toks.length-1].t === 'day'){
+      // "Ma/Vr" could mean "and" or "to": don't guess, explain
+      const nx = (str.slice(i+1).match(/^\s*(\p{L}+)/u) || [])[1];
+      const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+      const a = cap(toks[toks.length-1].src), b = cap(nx || ctx.info[4].abbr[0] || ctx.info[4].long);
+      fail('slash_between_days', {a, b});
+    }
+    const hit = ctx.vocab.find(v => str.startsWith(v.w, i) &&
+      (!spaced || v.sym || (!letter(str[i-1]) && !letter(str[i+v.w.length]))));
+    if (!hit){
+      let j = i + 1; if (spaced) while (j < str.length && !/[\s:]/.test(str[j]) && !DAY_SEPARATORS.includes(str[j])) j++;
+      fail('unknown_word', {word: str.slice(i,j)});
+    }
+    toks.push({...hit, src: str.slice(i, i+hit.w.length)}); i += hit.w.length;
+  }
+  // "Zon- en feestdagen", "Sonn- und Feiertage": a dash right before a list word is an elided compound, not a range
+  for (let k = toks.length - 2; k >= 0; k--) if (toks[k].t === 'range' && toks[k].sym && toks[k+1].t === 'list') toks.splice(k, 1);
+  // "daily" / "every day" stand in for Mo-Su
+  return toks.filter(t => t.t !== 'filler').flatMap(t => t.t === 'span'
+    ? [{t:'day',d:t.a,w:'--'},{t:'range',w:'-'},{t:'day',d:t.b,w:'--'}] : [t]);
+}
+
+const allDays = () => [{t:'day',d:0,w:'--'},{t:'range',w:'-'},{t:'day',d:6,w:'--'}];
+
+// "24/7", "open all day", "24 uur" replace the time part, unless the rest of the line has other digits
+function splitAllDay(line, ctx){
+  const hit = ctx.allday.find(p => line.endsWith(p) && !/\d/.test(line.slice(0, line.length - p.length)) &&
+    (ctx.L.spaced === false || !/[\p{L}\d]$/u.test(line.slice(0, line.length - p.length))));
+  return hit ? {allday: hit, work: line.slice(0, line.length - hit.length)} : {allday: null, work: line};
+}
+
+// A "closed" word must come last in the day part. Removes it and reports whether it was there.
+function takeClosed(toks){
+  if (!toks.some(t => t.t === 'closed')) return false;
+  if (toks[toks.length-1].t !== 'closed') fail('closed_not_last');
+  toks.pop();
+  return true;
+}
+
+// A comma or semicolon right after the last day, before the times, separates the days from the times:
+// "Segunda a sexta, das 9h às 18h". A separator between days has to be followed by another day, so it cannot mean anything else.
+function dropListSeparator(toks){
+  const last = toks[toks.length - 1];
+  if (toks.length > 1 && last.t === 'list' && (last.ch === ',' || last.ch === ';')) toks.pop();
+}
+
+// A dash after the last day can only be a separator ("Monday – 09:00"), since a range needs an end day
+function dropDashSeparator(toks, notes){
+  const last = toks[toks.length-1];
+  if (toks.length > 1 && last.t === 'range' && last.sym){
+    toks.pop();
+    notes.push({k:'note', id:'dash_separator'});
+  }
+}
+
+// Day tokens -> OSM day items: day [range day] {list day [range day]}
+function readDayList(toks, ctx, notes){
+  if (!toks.length) fail('no_weekday');
+  // Single-letter day names (e.g. Spanish L-V) are easy to hit by accident, so show how they were read
+  const single = [...new Map(toks.filter(t => t.t === 'day' && t.w.length === 1).map(t => [t.src.toUpperCase(), ctx.info[t.d].long])).entries()];
+  if (single.length) notes.push({k:'note', id:'single_letter', params:{pairs: {unit: single.map(([s,l]) => s+' = '+l)}}});
+  const items = [], used = []; let i = 0, ph = false; // ph: a public holiday word is part of the list
+  const dayAt = (k, prev) => {
+    const t = toks[k];
+    if (!t){
+      if (prev && prev.t === 'range'){
+        if (ctx.until.has(prev.w)) fail('closing_only', {word: prev.src || prev.w}); // "until 18:00": only a closing time
+        fail('day_after_range', {word: prev.src || prev.w});
+      }
+      fail('days_end');
+    }
+    if (t.t !== 'day'){
+      if (t.t === 'list') fail('expected_weekday_sep');
+      fail('expected_weekday', {found: t.src || t.w});
+    }
+    return t.d;
+  };
+  while (i < toks.length){
+    if (toks[i].t === 'ph'){ ph = true; i++; }
+    else {
+      const a = dayAt(i++);
+      if (toks[i] && toks[i].t === 'range'){
+        const b = dayAt(i+1, toks[i]); i += 2;
+        items.push(a === b ? OSM_DAYS[a] : OSM_DAYS[a]+'-'+OSM_DAYS[b]);
+        for (let k = a; ; k = (k+1)%7){ used.push(k); if (k === b) break; }
+      } else { items.push(OSM_DAYS[a]); used.push(a); }
+    }
+    if (i < toks.length){
+      if (toks[i].t !== 'list') fail('separator_between_days');
+      i++;
+      if (i >= toks.length) fail('separator_dangling');
+    }
+  }
+  return {items, used, ph};
+}
+
+
+exports.DAY_SEPARATORS = DAY_SEPARATORS;
+exports.scanDays = scanDays;
+exports.allDays = allDays;
+exports.splitAllDay = splitAllDay;
+exports.takeClosed = takeClosed;
+exports.dropListSeparator = dropListSeparator;
+exports.dropDashSeparator = dropDashSeparator;
+exports.readDayList = readDayList;
+};
+
+__defs['parser/times.js'] = function(exports, __require){
+const { fail } = __require('messages/index.js');
+const { esc, pad } = __require('parser/text.js');
+
+// Separators between the time intervals of one rule (a slash is fine here: it can only mean "and")
+const TIME_SEPARATORS = [',', '&', ';', '/', '+'];
+
+const alt = words => words.length ? words.map(esc).join('|') : '(?!)'; // alternation of escaped words; matches nothing when empty
+
+// The regular expressions for the time part of a line.
+function timePatterns(ctx){
+  const L = ctx.L;
+  const rangeAlt = [...ctx.range.map(esc), ...ctx.timeRange.map(esc), '[-–—]'].join('|');
+  const listAlt = [...ctx.list.map(esc), '['+TIME_SEPARATORS.map(esc).join('')+']'].join('|');
+  const fillerWords = '(?:(?:'+alt(ctx.filler)+')(?!\\p{L})\\s*)*'; // ignored words: "hasta las 17:00", "alle ore 18"
+  // One time: 17:00, 17.00, 17h30, 9h30min, 5 pm, 17 uur. The last group marks a time that came from a noon / midnight word.
+  const T = '(\\d{1,2})(?:[:.'+(L.msep||'')+'](\\d{2})(?:\\s*(?:'+alt(ctx.minWords)+')(?!\\p{L}))?)?(?:\\s*('+ctx.apAlt+')(?!\\p{L}))?(?:\\s*('+alt(ctx.unit)+')(?!\\p{L}))?(\\u2060)?';
+  return {
+    // a range: 9:00 – 17:00 (the second time may follow an ignored word)
+    spanRe: new RegExp('^'+T+'\\s*(?:'+rangeAlt+')\\s*'+fillerWords+T+'(?:\\s*(?:'+alt(ctx.trail)+')(?!\\p{L}))?\\s*','u'),
+    // between two intervals: separator, ignored words, optionally an open-start word ("and from 14:00")
+    sepRe: new RegExp('^\\s*(?:'+listAlt+')\\s*'+fillerWords.replace(/\*$/,'?')+'(?:('+alt(ctx.openStart)+')(?!\\p{L})\\s*)?(?=\\d)','u'),
+    // a single time, open-ended: "from 18:00", "18:00 onwards", "18:00+"
+    loneRe: new RegExp('^'+T+'(?:\\s*(?:(\\+)(?!\\s*\\d)|(?:[-–—]\\s*)?('+alt(ctx.openEnd)+')(?!\\p{L})))?\\s*','u'),
+  };
+}
+
+// Reading one time from its regex groups [hour, minutes, am/pm, time word, neutral]
+function timeReader(ctx){
+  const u0 = ctx.unit[0];
+  const show = x => x[0]+(x[1] ? ':'+x[1] : '')+(x[2] ? ' '+x[2].toUpperCase() : '')+(x[3] ? ' '+x[3] : '');
+  const bare = x => x[1] === undefined && !x[2] && !x[3];
+  const conv = x => {
+    const ap = x[2] ? (ctx.pm.has(x[2]) ? 'pm' : 'am') : null;
+    let hh = +x[0]; const mm = x[1] === undefined ? 0 : +x[1];
+    if (bare(x)){ if (u0) fail('time_unclear_unit', {shown: show(x), unit: u0}); fail('time_unclear', {shown: show(x)}); }
+    if (mm > 59) fail('time_minutes', {shown: show(x)});
+    if (ap){
+      if (hh < 1 || hh > 12) fail('time_ampm_hour', {shown: show(x), hour: hh});
+      hh = (hh % 12) + (ap === 'pm' ? 12 : 0);
+    } else if (hh > 24 || (hh === 24 && mm > 0)) fail('time_24h_invalid', {shown: show(x)});
+    return {t: pad(hh)+':'+pad(mm), ap: !!ap, neutral: !!x[4]}; // neutral: from a noon / midnight word
+  };
+  return {show, bare, conv, example: '17:00 – 01:00, 5 PM – 1 AM'+(u0 ? ', 17 '+u0+' – 01 '+u0 : '')};
+}
+
+// "9:00 – 17:00" -> "09:00-17:00"
+function rangeSpan(m, R, notes, count){
+  const A = [m[1],m[2],m[3],m[4],m[5]], B = [m[6],m[7],m[8],m[9],m[10]];
+  // Shared time word within one range: "9 – 17 uur" -> both times get "uur"
+  if (!A[3] && B[3] && R.bare(A)){ A[3] = B[3]; notes.push({k:'note', id:'unit_shared', params:{a: R.show(A), b: R.show(B)}}); }
+  else if (A[3] && !B[3] && R.bare(B)){ B[3] = A[3]; notes.push({k:'note', id:'unit_shared', params:{a: R.show(A), b: R.show(B)}}); }
+  const a = R.conv(A), b = R.conv(B);
+  count(a); count(b);
+  return a.t+'-'+b.t;
+}
+
+// "from 18:00" -> "18:00+". A single time is only accepted as open-ended: a word before it, a word after it, or a "+".
+function openSpan(m, R, notes, count, marked, from){
+  const x = [m[1],m[2],m[3],m[4],m[5]];
+  if (!(marked || m[6] || m[7])) fail('time_alone', {shown: R.show(x), from});
+  const a = R.conv(x);
+  count(a);
+  notes.push({k:'note', id:'open_end', params:{time: a.t}});
+  return a.t+'+';
+}
+
+// Time part -> list of "HH:MM-HH:MM" spans. Throws a specific error when something can't be read.
+function readSpans(rest, ctx, notes, openStart = false){
+  const {spanRe, sepRe, loneRe} = timePatterns(ctx), R = timeReader(ctx);
+  const spans = [], n = {ap: 0, plain: 0};
+  const count = t => { if (!t.neutral) t.ap ? n.ap++ : n.plain++; };
+  let first = true, marked = openStart; // marked: an open-start word came right before this time
+  while (true){
+    if (!first){ const s = rest.match(sepRe); if (!s) break; rest = rest.slice(s[0].length); marked = !!s[1]; }
+    const range = rest.match(spanRe), single = range ? null : rest.match(loneRe);
+    if (!range && !single) break;
+    spans.push(range ? rangeSpan(range, R, notes, count) : openSpan(single, R, notes, count, marked, ctx.openStartWord));
+    rest = rest.slice((range || single)[0].length); first = false; marked = false;
+  }
+  if (n.ap && n.plain) fail('time_mixed');
+  const left = rest.trim();
+  if (left){
+    if (/^\d/.test(left)) fail('time_unreadable', {text: left, example: R.example});
+    fail('text_after_times', {text: left});
+  }
+  // Overnight span that starts in the morning is suspicious (e.g. 09:00-05:00 when 5 PM was meant)
+  if (!n.ap) spans.forEach(s => { const [a,b] = s.split('-');
+    if (b < a && a < '12:00') notes.push({k:'warn', id:'overnight_suspicious', params:{start: a, end: b}}); });
+  return spans;
+}
+
+exports.TIME_SEPARATORS = TIME_SEPARATORS;
+exports.readSpans = readSpans;
+};
+
+__defs['parser/line.js'] = function(exports, __require){
+const { fail } = __require('messages/index.js');
+const { scanDays, splitAllDay, takeClosed, dropDashSeparator, dropListSeparator, readDayList, allDays } = __require('parser/days.js');
+const { readSpans } = __require('parser/times.js');
+
+// One line -> {osm, used, spill, notes, spans}. The days are read before the times, so the leftmost problem is reported first.
+function parseLine(raw, ctx){
+  // rewrite rules first (e.g. Portuguese "2ª" -> "segunda"), so that digits in day names don't look like the start of the times
+  const line = ctx.rewrite.reduce((s, [re, to]) => s.replace(re, to), ctx.n(raw.replace(/[\u00a0\t]+/g,' '))), notes = [];
+  const {allday, work} = splitAllDay(line, ctx);
+  const first = allday ? -1 : line.search(/\d/);
+  const toks = scanDays(first < 0 ? work : line.slice(0, first), ctx);
+  // a word like "from" / "ab" right before the times marks an open-ended time ("from 18:00"); it is not a day
+  const openStart = toks.length > 0 && toks[toks.length - 1].t === 'openstart';
+  for (let i = toks.length - 1; i >= 0; i--) if (toks[i].t === 'openstart') toks.splice(i, 1);
+  const closed = takeClosed(toks);
+  dropDashSeparator(toks, notes);
+  if (first >= 0 || allday) dropListSeparator(toks); // "Segunda a sexta, das 9h às 18h" / "Todos os dias, 24 horas"
+
+  let spans = null; // null = closed
+  if (allday){
+    if (closed) fail('closed_and_allday');
+    spans = ['00:00-24:00'];
+    notes.push({k:'note', id:'allday_read', params:{phrase: ctx.alldayLabel.get(allday) || allday}});
+    if (allday === '24/7' && !toks.length) toks.push(...allDays());
+  } else if (first < 0){
+    if (!closed) fail('no_times_no_closed');
+  } else if (closed) fail('closed_and_times');
+
+  const {items, used, ph} = readDayList(toks, ctx, notes);
+  if (!allday && first >= 0) spans = readSpans(line.slice(first), ctx, notes, openStart);
+  // an open end ("18:00+") may run past midnight too: opening_hours.js treats it like a wrapping time
+  const wraps = !!spans && items.length > 0 && spans.some(s => s.endsWith('+') || (([a,b]) => b < a)(s.split('-')));
+  // the weekday part and, separately, the public holiday part: "Sonn- und Feiertage: 12-17" -> "Su 12:00-17:00" + "PH 12:00-17:00"
+  const days = items.length ? items.join(',')+' '+(spans ? spans.join(',') : 'off') : '';
+  const phText = ph ? 'PH '+(spans ? spans.join(',') : 'off') : '';
+  return {osm: days, used, spill: wraps ? [...new Set(used)].map(k => (k+1)%7) : [], notes, spans: spans || [],
+          ph: ph ? {spans} : null, text: [days, phText].filter(Boolean).join('; ')};
+}
+
+
+exports.parseLine = parseLine;
+};
+
+__defs['parser/analyze.js'] = function(exports, __require){
+const { MsgError } = __require('messages/index.js');
+const { parseLine } = __require('parser/line.js');
+
+// Weekday rules in the order of the text: "," (additional rule) when an earlier rule's overnight hours run into a day this rule covers;
+// "off" rules always use ";". Public holiday rules (PH) always come last, so that they replace the weekday hours on those days.
+function joinRules(rules, phLines = []){
+  const kept = rules.filter(r => !r.skip);
+  let out = ''; const spillSoFar = new Set();
+  kept.forEach((r, i) => {
+    if (i === 0) out = r.osm;
+    else out += (!r.osm.endsWith(' off') && r.used.some(k => spillSoFar.has(k)) ? ', ' : '; ') + r.osm;
+    r.spill.forEach(k => spillSoFar.add(k));
+  });
+  const anySpill = kept.some(r => r.spill.length);
+  phLines.forEach(({rule}) => {
+    // "PH off" alone would also close the morning hours that belong to the night before, so limit it to the opening hours
+    const part = rule.ph.spans ? 'PH ' + rule.ph.spans.join(',')
+      : (anySpill ? 'PH ' + [...new Set(kept.flatMap(r => r.spans))].join(',') + ' off' : 'PH off');
+    out += (out ? '; ' : '') + part;
+  });
+  return out;
+}
+
+// Days that appear on more than one line: the later line replaces the earlier one, which may not be intended
+function overlapWarnings(seen, ctx){
+  const groups = {};
+  Object.keys(seen).forEach(k => { const u = [...new Set(seen[k])]; if (u.length > 1) (groups[u.join(',')] = groups[u.join(',')] || []).push(ctx.info[k].long); });
+  return Object.entries(groups).map(([ls, days]) => ({id:'overlap', params:{n: days.length, days, lines: ls.split(',').map(Number)}}));
+}
+
+// All lines -> everything the page shows. No DOM access, so it can be tested directly.
+function analyze(text, ctx){
+  const lines = [], rules = [], phLines = [], seen = {}, spillAll = new Set(), usedAll = new Set();
+  text.split(/\r?\n/).forEach((raw, idx) => {
+    if (!raw.trim()) return;
+    try {
+      const r = parseLine(raw, ctx);
+      if (r.osm){
+        // A closed day right after an overnight rule: "off" would also close the spill-over hours, and unmentioned days are closed anyway
+        if (r.osm.endsWith(' off') && r.used.some(k => spillAll.has(k)) && !r.used.some(k => usedAll.has(k))){
+          r.skip = true;
+          r.notes.push({k:'note', id:'off_left_out'});
+        }
+        r.used.forEach(k => usedAll.add(k)); r.spill.forEach(k => spillAll.add(k));
+        rules.push(r);
+        r.used.forEach(k => { (seen[k] = seen[k] || []).push(idx+1); });
+      }
+      const line = {n: idx+1, raw, rule: r};
+      lines.push(line);
+      if (r.ph) phLines.push(line);
+    } catch (e) {
+      lines.push({n: idx+1, raw, error: e instanceof MsgError ? {id: e.id, params: e.params}
+        : {id:'internal_error', params:{detail: String(e && e.message || e)}}});
+    }
+  });
+  // notes that need the whole text
+  const lastWeekdayLine = Math.max(0, ...lines.filter(l => l.rule && l.rule.osm).map(l => l.n));
+  const overnightBefore = rules.some(r => !r.skip && r.spill.length);
+  phLines.forEach(l => {
+    l.rule.notes.push({k:'note', id:'ph_found'});
+    if (l.n < lastWeekdayLine) l.rule.notes.push({k:'note', id:'ph_reordered'});
+    if (overnightBefore) l.rule.notes.push({k:'note', id: l.rule.ph.spans ? 'ph_overnight' : 'ph_note_overnight'});
+  });
+  const overlaps = overlapWarnings(seen, ctx);
+  if (phLines.length > 1) overlaps.push({id:'overlap_ph', params:{lines: phLines.map(l => l.n)}});
+  return {lines, out: joinRules(rules, phLines), errors: lines.filter(l => l.error).length, overlaps, hasPh: phLines.length > 0};
+}
+
+exports.joinRules = joinRules;
+exports.overlapWarnings = overlapWarnings;
+exports.analyze = analyze;
+};
+
+__defs['web/validator.js'] = function(exports, __require){
+// Loads opening_hours.js, the OSM project's own checker, in the background.
+//
+// The bundled browser file (opening_hours+deps.min.js) is NOT part of the npm package, so a CDN that serves npm
+// (jsDelivr, unpkg) does not have it. The project documents it on its own server (FOSSGIS); that is where we load it from.
+// Pages that restrict which hosts may run scripts (for example the Claude preview) will block it: the page then says so.
+const VALIDATOR_URLS = [
+  'https://openingh.openstreetmap.de/build/opening_hours+deps.min.js',            // location in the project's current README
+  'https://openingh.openstreetmap.de/opening_hours.js/opening_hours+deps.min.js', // older documented location
+];
+
+let state = 'loading'; // 'loading' | 'ready' | 'failed'
+const validatorState = () => state;
+
+// The constructor, whether the bundle exposes it directly or as .default
+function validatorCtor(){
+  const lib = globalThis.opening_hours;
+  return typeof lib === 'function' ? lib : (lib && typeof lib.default === 'function' ? lib.default : null);
+}
+
+const injectScript = url => new Promise((resolve, reject) => {
+  const s = document.createElement('script');
+  s.src = url; s.async = true;
+  s.onload = resolve; s.onerror = () => reject(new Error('could not load ' + url));
+  document.head.appendChild(s);
+});
+
+// Tries the URLs in order. onChange is called when the outcome is known (so the page can show it).
+// `load` can be replaced in tests.
+async function loadValidator(onChange, urls = VALIDATOR_URLS, load = injectScript){
+  state = 'loading';
+  for (const url of urls){
+    try {
+      await load(url);
+      if (validatorCtor()){ state = 'ready'; onChange(); return; }
+      console.warn('opening_hours.js: ' + url + ' loaded, but it did not provide opening_hours');
+    } catch (e) { console.warn('opening_hours.js: ' + (e && e.message || e)); }
+  }
+  state = 'failed';
+  onChange();
+}
+
+exports.VALIDATOR_URLS = VALIDATOR_URLS;
+exports.validatorState = validatorState;
+exports.validatorCtor = validatorCtor;
+exports.loadValidator = loadValidator;
+};
+
+__defs['web/app.js'] = function(exports, __require){
+const { LANGS } = __require('languages/index.js');
+const { STRINGS, t, setMessageLanguage, getMessageLanguage } = __require('messages/index.js');
+const { buildLang } = __require('parser/language.js');
+const { analyze } = __require('parser/analyze.js');
+const { DAY_SEPARATORS } = __require('parser/days.js');
+const { TIME_SEPARATORS } = __require('parser/times.js');
+const { loadValidator, validatorState, validatorCtor } = __require('web/validator.js');
+
+const $ = id => document.getElementById(id);
+let current = 'en', lastValue = ''; // opening-hours language; the last complete result (what the Copy button copies)
+const html = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function outputText(a){ return a.errors ? (a.out ? a.out + '  ' + t('incomplete') : '') : a.out; }
+
+// ---------- Page language: browser language by default, remembered in the browser ----------
+const langName = c => { try { const n = new Intl.DisplayNames([c], {type:'language'}).of(c); return n.charAt(0).toLocaleUpperCase(c) + n.slice(1); } catch (e) { return c; } };
+function initialPageLang(){
+  let saved = null;
+  try { saved = localStorage.getItem('ohp.pageLang'); } catch (e) {}
+  if (saved && STRINGS[saved]) return saved;
+  const prefs = typeof navigator !== 'undefined' ? (navigator.languages || [navigator.language]) : [];
+  return prefs.filter(Boolean).map(l => l.toLowerCase().split('-')[0]).find(c => STRINGS[c]) || 'en';
+}
+function setPageLang(code, save){
+  setMessageLanguage(code);
+  const root = document.documentElement;
+  if (root){ root.lang = code; root.dir = STRINGS[code]._dir || 'ltr'; }
+  if (save){ try { localStorage.setItem('ohp.pageLang', code); } catch (e) {} }
+  $('plang').value = code;
+  const unreviewed = STRINGS[code]._reviewed !== true;
+  $('trnotice').hidden = !unreviewed;
+  $('trnotice').textContent = unreviewed ? t('translation_notice') : '';
+  applyStatic(); renderRef(); render();
+}
+
+
+const rowHtml = l => {
+  const shown = '<code>'+html(l.raw.replace(/\t/g,' ⇥ '))+'</code>';
+  if (l.error) return '<tr><td>'+l.n+'</td><td>'+shown+'</td><td class="bad">'+html(t(l.error.id, l.error.params))+'</td></tr>';
+  const nt = l.rule.notes.map(x => '<br><span class="'+(x.k === 'warn' ? 'warn">⚠ '+html(t('label_warning'))+' ' : 'note">ℹ ')+html(t(x.id, x.params))+'</span>').join('');
+  return '<tr><td>'+l.n+'</td><td>'+shown+'</td><td><span class="ok"><code>'+html(l.rule.text)+'</code></span>'+nt+'</td></tr>';
+};
+
+// Result of the opening_hours.js check, as HTML
+function validationHtml(out, errors, hasPh, closedWord){
+  let v = '';
+  if (!out) v = '';
+  else if (!validatorCtor()) v = '<span class="warn">'+html(t(validatorState() === 'loading' ? 'validator_loading' : 'validator_not_loaded'))+'</span>';
+  else {
+    try {
+      const oh = new (validatorCtor())(out, null, {tag_key: 'opening_hours'});
+      // The generic "no PH specified" warning is expected: this tool doesn't handle public holidays.
+      const w = (oh.getWarnings ? oh.getWarnings() : []).filter(m => !/no PH \(public holiday\)/.test(m));
+      if (w.length) v = '<span class="warn">'+html(t('validator_warnings'))+'<br>'+w.map(html).join('<br>')+'</span>';
+      else if (!errors) v = '<span class="ok">✓ '+html(t('valid_ok') + (hasPh ? '' : ' ' + t('ph_hint', {closed: closedWord})))+'</span>';
+    } catch (e) { v = '<span class="bad">'+html(t('validator_rejected', {error: String(e)}))+'</span>'; }
+  }
+  return v;
+}
+
+// Link to the OSM evaluation tool with the result filled in (only for a complete result)
+function updateCheckLink(out, errors){
+  const check = $('check');
+  if (out && !errors){
+    const exp = encodeURIComponent(out).replace(/%3B/g,';').replace(/%2C/g,',').replace(/%3A/g,':');
+    check.href = 'https://openingh.openstreetmap.de/evaluation_tool/?EXP='+exp;
+    check.hidden = false;
+  } else { check.hidden = true; check.removeAttribute('href'); }
+}
+
+function render(){
+  const a = analyze($('input').value, buildLang(current));
+  $('rows').innerHTML = a.lines.map(rowHtml).join('') || '<tr><td colspan="3">'+html(t('nothing_to_parse'))+'</td></tr>';
+  $('output').textContent = outputText(a);
+  $('validation').innerHTML = a.overlaps.map(w => '<div class="alert warn"><b>⚠ '+html(t('label_warning'))+'</b> '+html(t(w.id, w.params))+'</div>').join('') + validationHtml(a.out, a.errors, a.hasPh, LANGS[current].closed[0]);
+  updateCheckLink(a.out, a.errors);
+  lastValue = a.errors ? '' : a.out; // an incomplete result is never copied
+  $('copy').disabled = !lastValue; $('copied').textContent = '';
+}
+
+// ---------- Static texts and the reference panel ----------
+// Examples in the guide follow the opening-hours language (its day names, range word, closed word, time word).
+function uiParams(lang = getMessageLanguage()){
+  const L = LANGS[current], info = buildLang(current).info, u = L.unit;
+  const code = x => '<code>'+html(x)+'</code>', codes = a => a.map(code).join(', ');
+  const tt = id => html(t(id, {}, lang)), ab = i => info[i].abbr[0] || info[i].long;
+  const list = (a, none) => a ? codes(a) : tt(none);
+  return {
+    ex1: code(info[0].long+' '+L.range[0]+' '+info[4].long), ex2: code(ab(0)+'-'+ab(4)), ex3: code([ab(0), ab(2), ab(4)].join(', ')),
+    closedex: code(info[6].long+' '+L.closed[0]),
+    openex: code(((L.openStart||[])[0] || 'from')+' 18:00')+', '+code('18:00+'),
+    unitex: u ? code('17 '+u[0])+', '+code('17.00 '+u[0]) : tt('guide_unit_none'),
+    sharedex: u ? code('9 – 17 '+u[0]) : tt('guide_shared_none'),
+    alldayline: code(info[5].long+': '+((L.allday||[])[0] || '24/7')),
+    alldayex: t('ref_allday_examples', {allday: codes(['24/7', ...(L.allday||[]).slice(0,3)]), everyday: list(L.everyday,'ref_none'),
+      weekend: list(L.weekend,'ref_none'), weekdays: list(L.weekdays,'ref_none_spell')}, lang),
+    phex: code(info[6].long+' '+L.list[0]+' '+(L.holidays||['PH'])[0]+': 12:00 – 17:00')+', '+code('PH: '+L.closed[0]), lang: html(L.name),
+  };
+}
+function applyStatic(){
+  if (!document.querySelectorAll) return;
+  const P = uiParams();
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(e => { e.innerHTML = t(e.dataset.i18nHtml, P); });
+  document.title = t('title');
+}
+
+function renderRef(){
+  const ctx = buildLang(current), L = LANGS[current], info = ctx.info, w = a => html(a.join(', '));
+  $('days').innerHTML = info.map(d => '<tr><td><code>'+d.osm+'</code></td><td>'+html(d.long)+'</td><td>'+html(d.abbr.join(', '))+'</td></tr>').join('');
+  const sep = a => '<code>'+html(a.join(' '))+'</code>';
+  $('vocab').innerHTML = [
+    t('ref_range', {words: w(L.range)}), ...(L.holidays ? [t('ref_holidays', {words: w(L.holidays)})] : []), ...(L.openStart ? [t('ref_open', {start: w(L.openStart), end: w(L.openEnd||[])})] : []), ...(L.timeRange ? [t('ref_timerange', {words: w(L.timeRange)})] : []), t('ref_list', {words: w(L.list)}), t('ref_symbols', {days: sep(DAY_SEPARATORS), times: sep(TIME_SEPARATORS)}),
+    t('ref_closed', {words: w(L.closed)}), t('ref_ignored', {words: w(L.filler||[])}),
+    ...(L.dayAliasNote ? [t('ref_aliases', {text: html(L.dayAliasNote)})] : []), ...(L.timeAliasNote ? [t('ref_timealiases', {text: html(L.timeAliasNote)})] : []), ...(L.daysuffix ? [t('ref_dayforms', {suffix: html(L.daysuffix[0]), ex1: html(info[0].long+L.daysuffix[0]), ex2: html(info[5].long+L.daysuffix[0])})] : []),
+  ].join('<br>');
+}
+
+function setLang(code){
+  current = code;
+  $('input').placeholder = LANGS[code].sample; // multi-line example, shown while the box is empty
+  applyStatic(); renderRef(); render();
+}
+
+function insertExample(){ $('input').value = LANGS[current].sample; render(); }
+function clearInput(){ $('input').value = ''; render(); $('input').focus(); }
+
+// Copies the last complete result. Clipboard API first; the old execCommand way as a fallback (some embedded pages block the API).
+async function copyValue(){
+  if (!lastValue) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(lastValue); ok = true; }
+  catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = lastValue; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); }
+    catch (e2) { ok = false; }
+  }
+  $('copied').textContent = t(ok ? 'copied' : 'copy_failed');
+}
+
+
+// Fills the dropdowns and starts the page
+function init(){
+  Object.keys(LANGS).forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=LANGS[c].name; $('lang').appendChild(o); });
+  $('lang').addEventListener('change', e => setLang(e.target.value));
+  loadValidator(render); // loads the checker in the background and redraws when it is ready
+  $('input').addEventListener('input', render);
+  $('example').addEventListener('click', insertExample);
+  $('clear').addEventListener('click', clearInput);
+  $('copy').addEventListener('click', copyValue);
+  setLang('en');
+  Object.keys(STRINGS).forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = langName(c); $('plang').appendChild(o); });
+  $('plang').addEventListener('change', e => setPageLang(e.target.value, true));
+  setPageLang(initialPageLang(), false);
+}
+
+
+
+exports.init = init;
+exports.html = html;
+exports.outputText = outputText;
+exports.validationHtml = validationHtml;
+exports.initialPageLang = initialPageLang;
+exports.setPageLang = setPageLang;
+exports.render = render;
+exports.uiParams = uiParams;
+exports.applyStatic = applyStatic;
+exports.renderRef = renderRef;
+exports.setLang = setLang;
+exports.insertExample = insertExample;
+exports.clearInput = clearInput;
+exports.copyValue = copyValue;
+};
+
+__defs['web/main.js'] = function(exports, __require){
+const { init } = __require('web/app.js');
+
+init();
+
+
+};
+__require('web/main.js');
+})();
+</script>
+</body>
+</html>
