@@ -9,8 +9,8 @@ function namedTimeRules(L, n){
   const rules = [], words = a => longest(a.map(n)).map(esc).join('|');
   if (L.noon) rules.push([new RegExp('(?<!\\p{L})(?:'+words(L.noon)+')(?!\\p{L})', 'gu'), '12:00\u2060']);
   if (L.midnight){
-    const mn = words(L.midnight), rg = words([...L.range, ...(L.timeRange || [])]);
-    rules.push([new RegExp('((?:(?<!\\p{L})(?:'+rg+')|[-–—])\\s*)(?:'+mn+')(?!\\p{L})', 'gu'), (m, before) => before + '24:00\u2060']);
+    const mn = words(L.midnight), rg = words([...L.range, ...(L.timeRange || [])]), fl = words(L.filler || []) || '(?!)';
+    rules.push([new RegExp('((?:(?<!\\p{L})(?:'+rg+')|[-–—])\\s*(?:(?:'+fl+')(?!\\p{L})\\s*)*)(?:'+mn+')(?!\\p{L})', 'gu'), (m, before) => before + '24:00\u2060']);
     rules.push([new RegExp('(?<!\\p{L})(?:'+mn+')(?!\\p{L})', 'gu'), '00:00\u2060']);
   }
   return rules;

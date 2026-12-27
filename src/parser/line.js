@@ -28,7 +28,8 @@ export function parseLine(raw, ctx){
 
   const {items, used, ph} = readDayList(toks, ctx, notes);
   if (!allday && first >= 0) spans = readSpans(line.slice(first), ctx, notes, openStart);
-  const wraps = !!spans && items.length > 0 && spans.some(s => { const [a,b] = s.split('-'); return b < a; });
+  // an open end ("18:00+") may run past midnight too: opening_hours.js treats it like a wrapping time
+  const wraps = !!spans && items.length > 0 && spans.some(s => s.endsWith('+') || (([a,b]) => b < a)(s.split('-')));
   // the weekday part and, separately, the public holiday part: "Sonn- und Feiertage: 12-17" -> "Su 12:00-17:00" + "PH 12:00-17:00"
   const days = items.length ? items.join(',')+' '+(spans ? spans.join(',') : 'off') : '';
   const phText = ph ? 'PH '+(spans ? spans.join(',') : 'off') : '';

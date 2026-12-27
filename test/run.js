@@ -57,6 +57,9 @@ enIds.forEach(id => {
   if (typeof en[id] === 'object' && !en[id].other) problem('plural message "' + id + '" has no "other" form');
   Object.values(forms).forEach(s => { if ((s.match(/\{/g) || []).length !== (s.match(/\}/g) || []).length) problem('unbalanced braces in "' + id + '"'); });
 });
+const contexts = JSON.parse(read('docs/message-contexts.json'));
+enIds.forEach(id => { if (!contexts[id]) problem('message "' + id + '" has no description in docs/message-contexts.json (used for the review sheet)'); });
+Object.keys(contexts).forEach(k => { const base = k.replace(/ \((one|other)\)$/, ''); if (!enIds.includes(base)) problem('docs/message-contexts.json describes unknown message "' + k + '"'); });
 const phs = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 const tags = s => (String(s).match(/<\/?\w+[^>]*>/g) || []).sort().join('');
 Object.keys(STRINGS).filter(l => l !== 'en').forEach(l => {
@@ -221,6 +224,27 @@ eq(DAY_SEPARATORS.includes('/'), false, 'the slash must not be a day separator')
   }
   for (const c of P.constructs) for (const code of (c.exceptions || [])) if (!(code in LANGS)) problem('exception for unknown language ' + code);
   for (const c of P.everyLanguage) for (const code of Object.keys(LANGS)) eq(analyze(c.text, buildLang(code), 'none').out, c.expect, '[' + code + '] ' + c.id);
+}
+
+// every complete result is also checked by the real opening_hours.js (a dev dependency): a result it rejects is a bug here.
+// Its warnings are only listed: some of them are known to be unreliable (docs/public-holidays-checker-warning.md).
+{
+  let OH = null;
+  try { OH = (await import('opening_hours')).default; } catch (e) { /* not installed */ }
+  if (!OH) console.log('note: opening_hours is not installed: the check with the real library is skipped (run npm install)');
+  else {
+    let checked = 0; const warned = [];
+    for (const c of CASES){
+      const a = analyze(c.text, buildLang(c.lang));
+      if (a.errors || !a.out) continue;
+      checked++;
+      try {
+        const w = new OH(a.out, null, {tag_key: 'opening_hours'}).getWarnings().filter(m => !/no PH \(public holiday\)/.test(m));
+        if (w.length) warned.push(a.out + '   <- ' + w[0].split('\n')[0]);
+      } catch (e) { problem('opening_hours.js rejects the result of ' + JSON.stringify(c.text) + ': ' + a.out + ' (' + String(e).split('\n')[0] + ')'); }
+    }
+    console.log('note: ' + checked + ' results checked with opening_hours.js, ' + warned.length + ' with warnings' + (warned.length ? ':\n  ' + [...new Set(warned)].join('\n  ') : ''));
+  }
 }
 
 // ---------- 5. the build: the single-file page must start and render ----------

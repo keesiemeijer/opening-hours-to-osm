@@ -76,7 +76,9 @@ Append `{"lang":"nl","ph":"none","text":"Zat 10.00 – 19.00"}` to `test/cases.j
 `npm test`, check that the printed result is what the website means, then paste it in as `"expect"`.
 
 ### Add an opening-hours language
-1. Copy `src/languages/nl.js` to `src/languages/xx.js` and fill in the settings (explained in `src/languages/index.js`).
+The full checklist is in [`docs/ADDING_A_LANGUAGE.md`](docs/ADDING_A_LANGUAGE.md). In short:
+
+1. Copy `src/languages/es.js` (or `pt.js`) to `src/languages/xx.js` and fill in the settings (explained in `src/languages/index.js`).
 2. Register it in `src/languages/index.js`.
 3. Add its texts to `test/parity.json` (or list it as an exception with a reason) and add test cases for it. Expect to need small parser fixes: every new language has its own constructs.
 
@@ -87,6 +89,7 @@ The parser is meant to give a good starting string, not to understand every phra
    Keep `{placeholders}` and `<b>`, `<code>`, `<i>` markup exactly as in English; the tests check this.
 2. Register it in `src/messages/index.js`. A missing text falls back to English.
 3. Set `_reviewed: true` only after a native speaker has checked the whole file.
+4. `python3 scripts/review-sheet.py --since previous.xlsx` builds the review sheet for native speakers from the message tables (needs openpyxl).
 
 Right-to-left languages: set `_dir: 'rtl'` in the table; inserted values are then wrapped in bidi isolates.
 
@@ -97,19 +100,16 @@ recognised, not bank, statutory, federal or school holidays.
 
 ### Public holidays and the checker's "overwrites parts of the previous rule" warning
 After **overnight** opening hours, a `PH` rule (with hours or `off`) often makes the OSM evaluation tool warn
-"This rule overwrites parts of the previous rule". We found no form that avoids the warning and keeps the meaning
-(`,` would add the holiday hours to the weekday hours; moving `PH` earlier changes what it replaces), and the checker is quiet only in some shapes:
+"This rule overwrites parts of the previous rule". We traced this in the source of opening_hours.js 3.16.0: the warning is partly by design
+(a `PH` rule has no weekdays, so it counts as "the next day"; `off` and times are not looked at), and partly an index mismatch in the library:
+when rules joined by `,` come before the `PH` rule, the check reads the wrong rule's information, so the result depends on how many such rules there are
+(two false negatives and two false positives were reproduced). There is no form that keeps the meaning and avoids the warning
+(`,` would add the holiday hours to the weekday hours; moving `PH` earlier changes what it replaces), so the converter keeps its output and says so in a note.
+Details, the evidence, a draft bug report and ready-made evaluation-tool links are in
+[`docs/public-holidays-checker-warning.md`](docs/public-holidays-checker-warning.md).
 
-| Before `PH` | `PH` rule | Checker |
-|---|---|---|
-| Th, Fr, Sa overnight | `21:00-02:00,21:00-03:00 off` | valid |
-| Th, Fr, Sa overnight | `21:00-03:00 off` | valid |
-| Fr, Sa overnight | `21:00-03:00 off` | warns |
-| Sa overnight | `21:00-03:00 off`, `21:00-02:00,21:00-03:00 off`, `off`, or hours | warns |
-| Sa overnight, then a non-overnight Su rule | `12:00-17:00` | valid |
-
-So the converter keeps the output and says so in a note next to the result. The full list of results, the questions we want to ask, and
-ready-made evaluation-tool links are in [`docs/public-holidays-checker-warning.md`](docs/public-holidays-checker-warning.md).
+Every complete result in `test/cases.json` is also checked with the real library when the dev dependency is installed (`npm install`):
+no errors are allowed, warnings are listed.
 Open-ended times ("from 18:00", "18:00 onwards", "18:00+") are written as `18:00+` (closing time unknown); a single time
 without such a marker is an error, and "until 18:00" cannot be stored in OSM (the opening time is needed too).
 See `test/cases.json` for what is covered.

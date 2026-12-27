@@ -122,7 +122,7 @@
     "de",
     "pt"
    ],
-   "why": "de: werktags and pt: dias úteis do not always mean Monday to Friday"
+   "why": "de: werktags and pt: dias úteis are not used consistently for Monday to Friday, so they are not supported"
   },
   {
    "id": "plural day names",
