@@ -7,6 +7,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { analyze, buildLang, LANGS, STRINGS, t, parse } from '../src/index.js';
+import { snapshot } from './snapshot.js';
 import { setMessageLanguage } from '../src/messages/index.js';
 import { build } from '../scripts/build.js';
 import { DAY_SEPARATORS } from '../src/parser/days.js';
@@ -26,15 +27,6 @@ Object.entries(LANGS).forEach(([code, L]) => { if (L.extra.length !== 7) problem
 if (failed){ console.log('Fix the language files first.'); process.exit(1); }
 
 // ---------- 1. cases ----------
-function snapshot(c, lang = 'en'){
-  const a = analyze(c.text, buildLang(c.lang)), T = m => t(m.id, m.params, lang);
-  return {
-    out: a.errors ? (a.out ? a.out + '  ' + t('incomplete', {}, lang) : '') : a.out,
-    rows: a.lines.map(l => l.error ? 'ERR: ' + T(l.error)
-      : l.rule.text + l.rule.notes.map(n => ' / ' + (n.k === 'warn' ? '⚠ ' + t('label_warning', {}, lang) + ' ' : 'ℹ ') + T(n)).join('')),
-    warn: a.overlaps.map(T),
-  };
-}
 const CASES = JSON.parse(read('test/cases.json'));
 CASES.forEach((c, i) => {
   const actual = JSON.stringify(snapshot(c));

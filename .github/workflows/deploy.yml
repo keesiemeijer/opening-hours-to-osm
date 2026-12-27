@@ -1,0 +1,53 @@
+# Builds the page and publishes it as index.html on the gh-pages branch (GitHub Pages: Settings > Pages > Deploy from a branch > gh-pages).
+# Runs on every push to main, after the tests pass. Uses only git, no third-party deploy action.
+name: Deploy page
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-page
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Publish dist/index.html to the gh-pages branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git worktree prune
+          rm -rf ../pages
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --depth=1 origin gh-pages
+            git worktree add --track -b gh-pages ../pages origin/gh-pages
+          else
+            git worktree add --detach ../pages
+            git -C ../pages checkout --orphan gh-pages
+            git -C ../pages rm -rf --quiet .
+          fi
+          cp dist/index.html ../pages/index.html
+          touch ../pages/.nojekyll
+          cd ../pages
+          git add index.html .nojekyll
+          if git diff --cached --quiet; then
+            echo "The page has not changed."
+          else
+            git commit -m "Update page from ${GITHUB_SHA::7}"
+            git push origin gh-pages
+          fi

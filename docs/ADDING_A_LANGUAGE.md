@@ -27,7 +27,7 @@ Full and short day names already come from `Intl`; the file only lists the words
 
 ## 2. Tests that tell you what is missing
 - **`test/parity.json`**: the same ~25 constructs in every language. Add your texts, or list the language under `exceptions` with a reason.
-- **`test/cases.json`**: real lines from real websites, the most valuable thing. Append `{"lang":"xx","text":"..."}` without `expect`, run `npm test`, check the printed result, paste it in as `expect`.
+- **`test/cases.json`**: real lines from real websites, the most valuable thing. `npm run case -- xx "line from a website"` shows the result; when it is what the website means, add `--save`.
 
 ## 3. The page language: `src/messages/xx.js`
 Copy `en.js`, translate the values, keep `{placeholders}` and `<b>`, `<code>`, `<i>` exactly as in English, keep `_reviewed: false` and register it in `src/messages/index.js`.
