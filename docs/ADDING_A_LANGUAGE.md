@@ -33,8 +33,11 @@ Full and short day names already come from `Intl`; the file only lists the words
 Copy `en.js`, translate the values, keep `{placeholders}` and `<b>`, `<code>`, `<i>` exactly as in English, keep `_reviewed: false` and register it in `src/messages/index.js`.
 Missing texts fall back to English. `npm test` checks placeholders, markup and that nothing is missing or unknown.
 
-## 4. The review sheet
-`python3 scripts/review-sheet.py --since previous-sheet.xlsx` writes `translation-review.xlsx` with every text next to its description
+## 4. The review sheets
+`npm run vocabulary -- xx` prints the words the parser accepts for a language as a table, for a native speaker to check (the word lists are not part of the review sheet below).
+
+
+The page texts: `python3 scripts/review-sheet.py --since previous-sheet.xlsx` writes `translation-review.xlsx` with every text next to its description
 (`docs/message-contexts.json`, required for every new message) and a comment column per language. Give it to native speakers; set `_reviewed: true` after they have checked a file.
 
 ## 5. Things that came up in other languages (look for them)

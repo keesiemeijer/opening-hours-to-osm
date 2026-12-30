@@ -11,7 +11,8 @@
   "scripts": {
     "test": "node test/run.js",
     "build": "node scripts/build.js",
-    "case": "node scripts/add-case.mjs"
+    "case": "node scripts/add-case.mjs",
+    "vocabulary": "node scripts/vocabulary.mjs"
   },
   "engines": {
     "node": ">=20"

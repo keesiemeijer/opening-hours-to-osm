@@ -10,8 +10,8 @@ Vrijdag                 12:00 – 03:00   →
 ```
 
 One rule (days + times) per line. Nothing is guessed: a line that cannot be understood gets an
-explanation of what could not be parsed. Opening-hours languages: English, Dutch, German, Spanish, French, Portuguese.
-The website has its own page language (same six languages).
+explanation of what could not be parsed. Opening-hours languages: English, Dutch, German, Spanish, French, Portuguese, Italian.
+The website has its own page language (English, Dutch, German, Spanish, French, Portuguese; Italian page texts come later, until then Italian speakers see English).
 
 > **Translations are not reviewed by native speakers yet.** The page shows a notice for them.
 

@@ -17,5 +17,6 @@ import de from './de.js';
 import es from './es.js';
 import fr from './fr.js';
 import pt from './pt.js';
+import it from './it.js';
 
-export const LANGS = { en, nl, de, es, fr, pt };
+export const LANGS = { en, nl, de, es, fr, pt, it };

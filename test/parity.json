@@ -10,7 +10,8 @@
     "de": "Montag bis Freitag: 09:00 – 17:00 Uhr",
     "es": "Lunes a viernes: 09:00 – 17:00",
     "fr": "Lundi au vendredi : 09h00 – 17h00",
-    "pt": "Segunda a sexta: 09h00 – 17h00"
+    "pt": "Segunda a sexta: 09h00 – 17h00",
+    "it": "Da lunedì a venerdì: 09:00 – 17:00"
    }
   },
   {
@@ -22,7 +23,8 @@
     "de": "Mo - Fr 9:00-17:00",
     "es": "Lu - Vi 9:00-17:00",
     "fr": "Lun - Ven 9h-17h",
-    "pt": "Seg - Sex 9h-17h"
+    "pt": "Seg - Sex 9h-17h",
+    "it": "Lun - Ven 9:00-17:00"
    }
   },
   {
@@ -34,7 +36,8 @@
     "de": "Montag und Mittwoch: 9:00-12:00",
     "es": "Lunes y miércoles: 9:00-12:00",
     "fr": "Lundi et mercredi : 9h-12h",
-    "pt": "Segunda e quarta: 9h-12h"
+    "pt": "Segunda e quarta: 9h-12h",
+    "it": "Lunedì e mercoledì: 9:00-12:00"
    }
   },
   {
@@ -46,7 +49,8 @@
     "de": "Montag bis Freitag: 9:00-12:00 und 13:00-17:00",
     "es": "Lunes a viernes: 9:00-12:00 y 13:00-17:00",
     "fr": "Lundi au vendredi : 9h-12h et 13h-17h",
-    "pt": "Segunda a sexta: 9h-12h e 13h-17h"
+    "pt": "Segunda a sexta: 9h-12h e 13h-17h",
+    "it": "Da lunedì a venerdì: 9:00-12:00 e 13:00-17:00"
    }
   },
   {
@@ -58,7 +62,8 @@
     "de": "Montag bis Freitag, 9:00-17:00",
     "es": "Lunes a viernes, 9:00-17:00",
     "fr": "Lundi au vendredi, 9h-17h",
-    "pt": "Segunda a sexta, 9h-17h"
+    "pt": "Segunda a sexta, 9h-17h",
+    "it": "Da lunedì a venerdì, 9:00-17:00"
    }
   },
   {
@@ -70,7 +75,8 @@
     "de": "Sonntag: geschlossen",
     "es": "Domingo: cerrado",
     "fr": "Dimanche : fermé",
-    "pt": "Domingo: fechado"
+    "pt": "Domingo: fechado",
+    "it": "Domenica: chiuso"
    }
   },
   {
@@ -82,7 +88,8 @@
     "de": "Samstag: ganztägig",
     "es": "Sábado: todo el día",
     "fr": "Samedi : toute la journée",
-    "pt": "Sábado: o dia todo"
+    "pt": "Sábado: o dia todo",
+    "it": "Sabato: tutto il giorno"
    }
   },
   {
@@ -94,7 +101,8 @@
     "de": "Täglich 9:00-17:00",
     "es": "Todos los días 9:00-17:00",
     "fr": "Tous les jours 9h-17h",
-    "pt": "Todos os dias 9h-17h"
+    "pt": "Todos os dias 9h-17h",
+    "it": "Tutti i giorni 9:00-17:00"
    }
   },
   {
@@ -106,7 +114,8 @@
     "de": "Wochenende 10:00-14:00",
     "es": "Fin de semana 10:00-14:00",
     "fr": "Week-end 10h-14h",
-    "pt": "Fim de semana 10h-14h"
+    "pt": "Fim de semana 10h-14h",
+    "it": "Weekend 10:00-14:00"
    }
   },
   {
@@ -120,9 +129,10 @@
    },
    "exceptions": [
     "de",
-    "pt"
+    "pt",
+    "it"
    ],
-   "why": "de: werktags and pt: dias úteis are not used consistently for Monday to Friday, so they are not supported"
+   "why": "de: werktags and pt: dias úteis are not used consistently for Monday to Friday, so they are not supported; it: giorni feriali usually includes Saturday"
   },
   {
    "id": "plural day names",
@@ -133,7 +143,8 @@
     "de": "Samstags 10:00-14:00",
     "es": "Sábados 10:00-14:00",
     "fr": "Les samedis 10h-14h",
-    "pt": "Sábados 10h-14h"
+    "pt": "Sábados 10h-14h",
+    "it": "I sabati 10:00-14:00"
    }
   },
   {
@@ -144,7 +155,8 @@
     "de": "Montag: 9 - 17 Uhr",
     "es": "Lunes: 9 a 17 h",
     "fr": "Lundi : 9 - 17 h",
-    "pt": "Segunda: 9 às 17h"
+    "pt": "Segunda: 9 às 17h",
+    "it": "Lunedì: 9 - 17 h"
    },
    "exceptions": [
     "en"
@@ -162,7 +174,8 @@
     "en",
     "nl",
     "de",
-    "es"
+    "es",
+    "it"
    ],
    "why": "9h30min is common in French and Portuguese; other languages: add a minWords setting if real sites use it"
   },
@@ -174,7 +187,8 @@
     "de": "Montag: 9:00 bis Mittag",
     "es": "Lunes: 9:00 a mediodía",
     "fr": "Lundi : 9h à midi",
-    "pt": "Segunda: 9h às meio-dia"
+    "pt": "Segunda: 9h às meio-dia",
+    "it": "Lunedì: 9:00 a mezzogiorno"
    },
    "exceptions": [
     "nl"
@@ -190,7 +204,8 @@
     "de": "Freitag: 18:00 bis Mitternacht",
     "es": "Viernes: 18:00 a medianoche",
     "fr": "Vendredi : 18h à minuit",
-    "pt": "Sexta: 18h à meia-noite"
+    "pt": "Sexta: 18h à meia-noite",
+    "it": "Venerdì: 18:00 a mezzanotte"
    }
   },
   {
@@ -202,7 +217,8 @@
     "de": "Freitag: ab 18:00",
     "es": "Viernes: desde 18:00",
     "fr": "Vendredi : à partir de 18h",
-    "pt": "Sexta: a partir das 18h"
+    "pt": "Sexta: a partir das 18h",
+    "it": "Venerdì: dalle 18:00"
    }
   },
   {
@@ -214,7 +230,8 @@
     "de": "Freitag: 18:00 und später",
     "es": "Viernes: 18:00 en adelante",
     "fr": "Vendredi : 18h et plus tard",
-    "pt": "Sexta: 18h em diante"
+    "pt": "Sexta: 18h em diante",
+    "it": "Venerdì: 18:00 in poi"
    }
   },
   {
@@ -226,7 +243,8 @@
     "de": "Freitag: 18:00 bis spät",
     "es": "Viernes: 18:00 hasta tarde",
     "fr": "Vendredi : 18h jusqu’à tard",
-    "pt": "Sexta: 18h até tarde"
+    "pt": "Sexta: 18h até tarde",
+    "it": "Venerdì: 18:00 fino a tardi"
    }
   },
   {
@@ -238,7 +256,8 @@
     "de": "Freitag: bis 18:00",
     "es": "Viernes: hasta 18:00",
     "fr": "Vendredi : jusqu’à 18h",
-    "pt": "Sexta: até 18h"
+    "pt": "Sexta: até 18h",
+    "it": "Venerdì: fino alle 18:00"
    }
   },
   {
@@ -250,7 +269,8 @@
     "de": "Freitag: 18:00",
     "es": "Viernes: 18:00",
     "fr": "Vendredi : 18h",
-    "pt": "Sexta: 18h"
+    "pt": "Sexta: 18h",
+    "it": "Venerdì: 18:00"
    }
   },
   {
@@ -262,7 +282,8 @@
     "de": "Freitag: 20:00 – 02:00",
     "es": "Viernes: 20:00 – 02:00",
     "fr": "Vendredi : 20h – 2h",
-    "pt": "Sexta: 20h – 2h"
+    "pt": "Sexta: 20h – 2h",
+    "it": "Venerdì: 20:00 – 02:00"
    }
   },
   {
@@ -273,7 +294,8 @@
     "de": "Sonn- und Feiertage: 12:00 – 17:00",
     "es": "Domingos y festivos: 12:00 – 17:00",
     "fr": "Dimanches et jours fériés : 12h – 17h",
-    "pt": "Domingos e feriados: 12h – 17h"
+    "pt": "Domingos e feriados: 12h – 17h",
+    "it": "Domenica e festivi: 12:00 – 17:00"
    },
    "expect": "Su 12:00-17:00; PH 12:00-17:00"
   },
@@ -285,7 +307,8 @@
     "de": "Wochenende und Feiertage: 10:00-14:00",
     "es": "Fines de semana y festivos: 10:00-14:00",
     "fr": "Week-ends et jours fériés : 10h-14h",
-    "pt": "Fins de semana e feriados: 10h-14h"
+    "pt": "Fins de semana e feriados: 10h-14h",
+    "it": "Weekend e festivi: 10:00-14:00"
    },
    "expect": "Sa-Su 10:00-14:00; PH 10:00-14:00"
   },
@@ -297,7 +320,8 @@
     "de": "Sa, So & Feiertage: 10:00-14:00",
     "es": "Sábados, domingos y festivos: 10:00-14:00",
     "fr": "Samedi, dimanche et jours fériés : 10h-14h",
-    "pt": "Sábados, domingos e feriados: 10h-14h"
+    "pt": "Sábados, domingos e feriados: 10h-14h",
+    "it": "Sabato, domenica e festivi: 10:00-14:00"
    },
    "expect": "Sa,Su 10:00-14:00; PH 10:00-14:00"
   },
@@ -309,7 +333,8 @@
     "de": "Feiertage: 12:00 – 17:00",
     "es": "Festivos: 12:00 – 17:00",
     "fr": "Jours fériés : 12h – 17h",
-    "pt": "Feriados: 12h – 17h"
+    "pt": "Feriados: 12h – 17h",
+    "it": "Festivi: 12:00 – 17:00"
    },
    "expect": "PH 12:00-17:00"
   },
@@ -321,7 +346,8 @@
     "de": "Feiertage: geschlossen",
     "es": "Festivos: cerrado",
     "fr": "Jours fériés : fermé",
-    "pt": "Feriados: fechado"
+    "pt": "Feriados: fechado",
+    "it": "Festivi: chiuso"
    },
    "expect": "PH off"
   }
