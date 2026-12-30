@@ -176,6 +176,25 @@ exports.default = {name:'Português',range:['a','à','até','até a','até à'],
 
 };
 
+__defs['languages/it.js'] = function(exports, __require){
+// Opening-hours language: it. The settings are explained in ./index.js
+// Left out on purpose: "feriali" / "giorni feriali" (usually includes Saturday, so not always Monday to Friday) and "prefestivi" (the day before a holiday).
+// Bare hours ("dalle 9 alle 18") are rejected like in every language: write 9:00 or 9h.
+exports.default = {name:'Italiano',range:['a','al','fino a','fino al','fino alle'],timeRange:['alle'],list:['e','ed'],closed:['chiuso','chiusa','chiusi','chiuse'],
+      allday:['tutto il giorno','24 ore su 24','24 ore','h24','24h'],everyday:['tutti i giorni','ogni giorno'],weekend:['weekend','fine settimana','fine-settimana'],
+      unit:['h'],
+      filler:['dal','dalla','dai','dallo','il','lo','la','i','gli','le','di','del','della','dei','delle','nel','nella','nei','nelle','ore','orario','aperto','aperta','aperti','tutti','tutte'],
+      holidays:['giorni festivi','giorno festivo','festivi','festivo','festività','ph'],
+      openStart:['a partire dalle ore','a partire dalle','a partire da','dalle ore','dalle','da'],
+      openEnd:['in poi','in avanti','e oltre','e dopo','fino a tardi','fino a chiusura','fino alla chiusura'],
+      until:['fino a','fino al','fino alle'],
+      noon:['mezzogiorno','mezzodì'],midnight:['mezzanotte'],timeAliasNote:'mezzogiorno = 12:00 · mezzanotte = 00:00 (inizio) o 24:00 (fine)',
+      extra:[['lun'],['mar'],['mer'],['gio'],['ven'],['sab','sabati'],['dom','domeniche']],
+      sample:'Da lunedì a venerdì: 9:00 – 17:00\nSabato: 10:00 – 14:00'};
+
+
+};
+
 __defs['languages/index.js'] = function(exports, __require){
 /* ADDING A LANGUAGE: copy a file in this folder (for example nl.js), fill in the settings and add it to LANGS below. The parser code itself needs no changes (real languages often still need small fixes, see the README).
    Weekday names come from Intl; `extra` adds short forms (one array of 7 per day, Monday first).
@@ -196,8 +215,9 @@ const de = __require('languages/de.js').default;
 const es = __require('languages/es.js').default;
 const fr = __require('languages/fr.js').default;
 const pt = __require('languages/pt.js').default;
+const it = __require('languages/it.js').default;
 
-const LANGS = { en, nl, de, es, fr, pt };
+const LANGS = { en, nl, de, es, fr, pt, it };
 
 exports.LANGS = LANGS;
 };
